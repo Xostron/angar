@@ -6,92 +6,95 @@ import { useShallow } from 'zustand/react/shallow';
 import style from './style.module.css';
 import Menu from './menu';
 import def from './def';
+import { rack } from './fn';
+import { useMemo } from 'react';
 
 export default function SettingsPage() {
   const { buildingId: idB, type } = useParams();
-  // Склад
-  const bld = useEquipStore((s) => s.getBld(idB));
+  // ***************** Функции *****************
+  const getBld = useEquipStore((s) => s.getBld);
+  //  Калибровка клапанов
+  const setTune = useOutputStore((s) => s.setTune);
+  const tune = useOutputStore((s) => s.tune);
+  const sendTune = useOutputStore((s) => s.sendTune);
+  // Изменение, запись настроек, было ли изменение(для подсветки измененных значений)
+  const setSettingAu = useOutputStore((s) => s.setSettingAu);
+  const delRowSettingAu = useOutputStore((s) => s.delRowSettingAu);
+  const sendSettingAu = useOutputStore((s) => s.sendSettingAu);
+  const hasChanged = useOutputStore((s) => s.hasChangedSettingAu);
+  const getValueSetting = useInputStore((s) => s?.getValueSetting);
+  // skip - настройки которые необходимо скрыть|показать
+  const getSkip = useOutputStore((s) => s?.getSkip);
+  // Заводские настройки - Рама
+  const getFactory = useEquipStore((s) => s?.getFactory);
+
+  // ***************** Значения склада *****************
+  const inputStore = useInputStore((s) => s?.input);
+  //   Продукт склада
+  const prd = inputStore?.retain?.[idB]?.product?.code;
+
+  // 2. Вычисляем значения через useMemo
+  const bld = useMemo(() => getBld(idB), [getBld, idB]);
+  const skip = useMemo(
+    () => getSkip?.(idB, type, inputStore),
+    [getSkip, idB, type, inputStore],
+  );
+
+  const fct = useMemo(
+    () => getFactory(skip, type, prd),
+    [getFactory, skip, type, prd],
+  );
+
   // Меню настроек
   const kindList = bld?.kindList;
   const bldType = bld?.type;
   const equipSect = bld?.section;
 
-  // ***************** Калибровка клапанов *****************
-  const setTune = useOutputStore((s) => s.setTune);
-  const tune = useOutputStore((s) => s.tune);
-  const sendTune = useOutputStore((s) => s.sendTune);
   //   Пользовательские значения калибровки
-  const inputStore = useInputStore((s) => s?.input);
   const retainTune = inputStore?.retain?.[idB]?.valve;
-  // Изменение, запись настроек, было ли изменение(для подсветки измененных значений)
-  const setSettingAu = useOutputStore((s) => s.setSettingAu);
-  const delRowSettingAu = useOutputStore((s) => s.delRowSettingAu);
-  const sendSettingAu = useOutputStore((s) => s.sendSettingAu);
-  const hasChanged = useOutputStore((s) => s.hasChangedSettingAu(idB, type));
-
-  //   Продукт склада
-  const curPrd = useInputStore((s) => s.input?.retain?.[idB]?.product?.code);
-  // Продукт для просмотра
-  const prd = useOutputStore((s) => s?.prd);
-
-  const getValueSetting = useInputStore((s) => s?.getValueSetting);
-  // Продукт склада
-
-  // ***************** Спрятанные настройки *****************
-  // skip - настройки которые необходимо скрыть|показать
-  const skip = useOutputStore(
-    useShallow((s) => s?.getSkip(idB, type, inputStore)),
-  );
-  //   // Заводские настройки - Рама
-  const fct = useEquipStore((s) => s.getFactory(skip, type, prd?.code, curPrd));
-  //   // Окно подтверждения сохранения
-  //   const navigate = useNavigate();
-  // При переключении по навигации
-  // const setLink = useWarn((s) => s.setLink)
-  // При переключении по навигации настроек
-  // const warn = useWarn((s) => s.warn)
-
-  // const obj = {
-  // 	type: 'warn',
-  // 	title: `Сохранение`,
-  // 	text: `Сохранить настройки?`,
-  // 	default() {
-  // 		navigate(this.path)
-  // 	},
-  // 	fnYes() {
-  // 		sendSettingAu()
-  // 		this.default()
-  // 	},
-  // 	fnNo() {
-  // 		setSettingAu(null)
-  // 		this.default()
-  // 	},
-  // }
-
-  // useEffect(() => {
-  // 	setLink({ action: onDialog, hasChanged: hasChanged })
-  // 	return () => setLink(null)
-  // }, [hasChanged])
 
   // ***************** Экран - Меню *****************
   if (type === 'general') return <Menu />;
 
   // ***************** Экраны - Настроек *****************
-  // const o = {
-  // 	fct,
-  // 	bldType,
-  // 	type,
-  // 	idB,
-  // 	equipSect,
-  // 	retainTune,
-  // 	tune,
-  // 	prd: prd?.code,
-  // 	curPrd,
-  // }
+  const o = {
+    idB,
+    bldType,
+    type,
+    prd,
+    equipSect,
+    fct,
+    retainTune,
+    tune,
+  };
 
-  // // const data = rack(o, stgV, delRowSettingAu, setSettingAu, sendSettingAu, sendTune, onSwitch)
-  // // ***************** Стили *****************
+  const data = rack(
+    o,
+    {
+      getValueSetting,
+      build: idB,
+      type,
+      prd,
+    },
+    delRowSettingAu,
+    setSettingAu,
+    sendSettingAu,
+    sendTune,
+    onSwitch,
+  );
+  console.log(11, data);
+
+  // ***************** Стили *****************
   // const sumStg = kindList.length + def.length
   // const { st, stl, sth, stn } = sty(data, sumStg)
   return <main className={style.main}></main>;
+
+  // Вкл/выкл калибровку клапанов - Обработчик Switch
+  function onSwitch(vlv, val) {
+    if (!val) {
+      setTune({ ...vlv, _stage: null });
+      return;
+    }
+    setTune({ ...vlv, _stage: 'begin', _build: build });
+  }
 }

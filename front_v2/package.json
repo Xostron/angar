@@ -12,19 +12,19 @@
     "preview": "rsbuild preview"
   },
   "dependencies": {
-    "axios": "^1.20.0",
+    "axios": "^1.21.1",
     "echarts": "^6.1.0",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7",
-    "react-router-dom": "^7.18.1",
-    "react-simple-keyboard": "^3.8.264",
-    "socket.io-client": "^4.8.3",
-    "zustand": "^5.0.15"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "react-simple-keyboard": "^3.8.301",
+    "socket.io-client": "^4.8.4",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "@rsbuild/core": "^2.1.5",
-    "@rsbuild/plugin-react": "^2.1.0",
-    "@rslint/core": "^0.5.3",
-    "prettier": "^3.8.3"
+    "@rsbuild/core": "^2.3.6",
+    "@rsbuild/plugin-react": "^2.1.1",
+    "@rslint/core": "^0.10.1",
+    "prettier": "^3.10.1"
   }
 }

@@ -3,14 +3,18 @@ import useEquipStore from '@store/equipment';
 import data from '../../def';
 import Item from './item';
 import style from '../style.module.css';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 
 //Отображение списка  настроек
 export default function List({}) {
   const { buildingId } = useParams();
   const getMenuFactory = useEquipStore((s) => s?.getMenuFactory);
+  const apiInfo = useEquipStore((s) => s.apiInfo);
 
-  const menuFactory = getMenuFactory(buildingId, data);
+  const menuFactory = useMemo(() => {
+    return getMenuFactory(buildingId, data);
+  }, [apiInfo]);
+
   return (
     <section className={style.list_menu}>
       {menuFactory?.map((el, i) => (

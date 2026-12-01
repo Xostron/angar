@@ -3,7 +3,7 @@ const data = [
     {
 		id: 99991,
 		code: 'tuneup',
-		icon: '/img/settings/tuneup.svg',
+		icon: '/icon/setting/general/tuneup.svg',
 		name: 'Калибровка клапанов',
 		path: '../settings/tuneup',
 	},

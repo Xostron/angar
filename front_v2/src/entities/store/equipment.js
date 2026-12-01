@@ -45,19 +45,19 @@ const useEquipStore = create((set, get) => ({
       ?.signal?.find((sig) => sig?.type == type);
     return signal?._id;
   },
-
-  getFactory(skip, type, prd, curPrd) {
+  getNameSetting(type) {
+    const name = get()?.factory?.[type]?._name ?? null;
+    return name;
+  },
+  getFactory(skip, type, curPrd) {
     // Список заводских настроек
     let list = get()?.factory?.[type]?._prd
-      ? (get()?.factory?.[type]?.[prd] ?? null)
+      ? (get()?.factory?.[type]?.[curPrd] ?? null)
       : (get()?.factory?.[type]?.list ?? null);
     // Имя настройки
     const name = get()?.factory?.[type]?._name;
 
     if (!list) return null;
-
-    // Настройки для неосновного продукта, показываем полные настройки
-    if (curPrd !== prd) return { name, list };
 
     // Настройки текущего продукта (здесь можно скрывать/показывать группы настроек)
     return {
@@ -84,12 +84,17 @@ const useEquipStore = create((set, get) => ({
         code: key,
         name: data._name,
         order: data._order,
-        icon: `/icon/setting/${key}.svg`,
-        path: `../settings/${key}`,
+        icon: `/icon/setting/general/${key}.svg`,
+        path: `/building/${idB}/settings/${key}`,
       }))
       .sort((a, b) => a.order - b.order);
+
+    const exts = ext.map((el) => {
+      el.path = `/building/${idB}/settings/${el.code}`;
+      return el;
+    });
     // Доп. функционал (калибровка датчиков)
-    get()?.list?.[idx]?.type !== 'cold' ? list.push(...ext) : null;
+    get()?.list?.[idx]?.type !== 'cold' ? list.push(...exts) : null;
     return list;
   },
   /**
