@@ -51,14 +51,21 @@ function fnHin(idB, obj) {
 	store.acc[idB].push.hin ??= []
 	const acc = store.acc[idB].push
 
-	// Верхняя граница влажности продукта
-	const humidityMax = 90
 	// Гистерезис, чтобы не срабатывало по 500раз
 	const hysteresis = 5
 	// Текущая влажность продукта
 	const hin = obj?.total?.[idB]?.hin?.max
 
-	const reason = [humidityMax]
+	// Верхняя граница влажности продукта
+	const humidityMax = 90
+	// Задание влажности
+	const humiditySP = store.calcSetting?.[idB]?.mois?.humidity ?? 90
+	// Конечная уставка влажности продукта
+	const reasonHin = humiditySP > humidityMax ? humiditySP : humidityMax
+
+	if (reasonHin === 100) return []
+
+	const reason = [reasonHin]
 
 	// Сообщения в данный момент
 	const rr = reason

@@ -147,8 +147,8 @@ async function findOne(filename, q) {
  * @param {boolean} toRetain Флаг для логов сохранение в файлы или в data/retain
  */
 function writeSync(data, ph = dataDir, ref, ignore=false) {
-	// Сохраняемся каждые 4 цикла (isIO - в режиме микросервиса)
-	if (!ignore && store.cycleId % 4 !== 0 /*&& store.isIo*/) return
+	// Сохраняемся каждые 4 цикла
+	if (!ignore && store.cycleId % 10 !== 0 ) return
 	try {
 		// Создание папки
 		if (!fs.existsSync(ph)) fs.mkdirSync(ph)

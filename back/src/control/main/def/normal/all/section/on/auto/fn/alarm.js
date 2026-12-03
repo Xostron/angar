@@ -29,7 +29,7 @@ function fnAlarm(bld, sect, obj, s, se, seB, m, am, acc, resultFan, alrBld, alrA
 		[alrAlw, 'Аварии склада в любых режимах'],
 		[alrBld, 'Авария склада в авто'],
 		[alrSe, 'Аварии датчиков'],
-		[ban, 'Таймеры запретов'],
+		[ban && !isCO2work, 'Таймер запрета авторежима'],
 		[alrS, 'Аварии секции'],
 	]
 	// Сумма аварий
@@ -45,6 +45,7 @@ function fnAlarm(bld, sect, obj, s, se, seB, m, am, acc, resultFan, alrBld, alrA
 	// 	' = ',
 	// 	a.filter((e) => e[0]),
 	// )
+	console.log(11, alr, a)
 	return { alrS, isCO2work, ban, alrSe, alr, notDur }
 }
 
