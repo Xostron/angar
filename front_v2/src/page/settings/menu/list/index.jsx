@@ -6,7 +6,7 @@ import style from '../style.module.css';
 import { useState, useEffect, useMemo } from 'react';
 
 //Отображение списка  настроек
-export default function List({}) {
+export default function List({ clsList, clsItem }) {
   const { buildingId } = useParams();
   const getMenuFactory = useEquipStore((s) => s?.getMenuFactory);
   const apiInfo = useEquipStore((s) => s.apiInfo);
@@ -16,9 +16,9 @@ export default function List({}) {
   }, [apiInfo]);
 
   return (
-    <section className={style.list_menu}>
+    <section className={clsList ? clsList : style.list_menu}>
       {menuFactory?.map((el, i) => (
-        <Item data={el} index={i} key={i} />
+        <Item data={el} index={i} key={i} cls={clsItem ? clsItem : ''} />
       ))}
     </section>
   );

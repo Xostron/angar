@@ -10,7 +10,27 @@ const useEquipStore = create((set, get) => ({
 	// Структура PC и Bld не управляемые (Просмотр)
 	// TODO Закоментировать или почистить
 	remote: [],
-
+	//  [
+	// 	{
+	// 		_id: '680750f9201c4a1f34dce6352',
+	// 		ip: '192.168.21.41',
+	// 		name: 'Ascar',
+	// 		code: '2024-1',
+	// 		order: 1,
+	// 		company: {
+	// 			name: 'Стенд Quantum',
+	// 			code: '2024-1',
+	// 		},
+	// 		buildings: [
+	// 			{
+	// 				_id: '69f9dd09c35ea05200898cd82',
+	// 				order: '11111',
+	// 				code: '2026-2',
+	// 				name: 'Комби',
+	// 			},
+	// 		],
+	// 	},
+	// ],
 	// сохранить в стейт list[]
 	initE: (r) => {
 		if (!r) return

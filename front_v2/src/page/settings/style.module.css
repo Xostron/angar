@@ -1,9 +1,56 @@
 .main {
   position: relative;
   display: flex;
-  flex-direction: column;
+  /* flex-direction: column; */
   background-color: var(--c-grey-lighter);
   z-index: 1;
+  padding: 24px;
+  gap: 24px;
+}
+
+.content {
+  width: calc(100% - (206px * 2 + 8px));
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  row-gap: 16px;
+}
+
+.setting {
+  height: calc(100% - 76px);
+  background-color: antiquewhite;
+}
+
+.buttons {
+  display: flex;
+  justify-content: end;
+  background-color: azure;
 }
 
 
+/* Боковая панель настроек */
+.list_navmenu {
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  row-gap: 4px;
+  width: calc(206px * 2 - 8px);
+}
+
+.item_navmenu {
+  display: flex;
+  align-items: center;
+  width: calc(100% / 2 - 8px);
+  height: calc(100% / 12 - 4px);
+  background-color: var(--c-white);
+  border-radius: 8px;
+  padding: 8px;
+  gap: 8px;
+
+  text-decoration: none;
+  color: var(--c-navy);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 23px;
+}

@@ -14,17 +14,18 @@ function Button({
   loading,
   icon,
   styl = {},
+  cls = '',
 }) {
   const stl = {
     cursor: disabled ? 'not-allowed' : 'pointer',
     opacity: disabled ? '0.5' : '1',
     ...(dict?.[variant] ?? {}),
   };
-  let cls = `${style.btn} ${dictActive?.[variant]?.[active] ?? ''}`;
-  if (loading) cls += ' ' + style.loading;
+  let cl = `${style.btn} ${dictActive?.[variant]?.[active] ?? ''} ${cls ?? ''}`;
+  if (loading) cl += ' ' + style.loading;
   return (
     <button
-      className={cls}
+      className={cl}
       onClick={onClick}
       disabled={disabled}
       style={{ ...stl, ...styl }}

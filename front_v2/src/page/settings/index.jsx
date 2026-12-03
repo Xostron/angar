@@ -8,6 +8,7 @@ import Menu from './menu';
 import def from './def';
 import { rack } from './fn';
 import { useMemo } from 'react';
+import Button from '@src/shared/ui/button/btn';
 
 export default function SettingsPage() {
   const { buildingId: idB, type } = useParams();
@@ -82,12 +83,33 @@ export default function SettingsPage() {
     sendTune,
     onSwitch,
   );
-  console.log(11, data);
+  //   console.log(11, data);
 
   // ***************** Стили *****************
   // const sumStg = kindList.length + def.length
   // const { st, stl, sth, stn } = sty(data, sumStg)
-  return <main className={style.main}></main>;
+  return (
+    <main className={style.main}>
+      <section className={style.content}>
+        <div className={style.setting}></div>
+        <div className={style.buttons}>
+          <Button
+            label="Записать"
+            disabled={false}
+            onClick={() => {
+              console.log(123);
+            }}
+          />
+        </div>
+      </section>
+
+      <Menu
+        clsItem={style.item_navmenu}
+        clsList={style.list_navmenu}
+        type="nav"
+      />
+    </main>
+  );
 
   // Вкл/выкл калибровку клапанов - Обработчик Switch
   function onSwitch(vlv, val) {

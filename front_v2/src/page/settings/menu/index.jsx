@@ -2,10 +2,21 @@ import List from './list';
 import style from './style.module.css';
 
 //Список настроек склада
-export default function Menu({}) {
-  return (
+/**
+ * @param {object} props
+ * @param {object} props.clsList
+ * @param {object} props.clsItem
+ * @param {string} props.type menu - страница меню
+ * @returns
+ */
+export default function Menu({ clsItem, clsList, type = 'menu' }) {
+  return type === 'menu' ? (
+    // Страница меню настроек
     <main className={style.setting_menu}>
       <List />
     </main>
+  ) : (
+    // Боковая панель настроек
+    <List clsList={clsList} clsItem={clsItem} />
   );
 }

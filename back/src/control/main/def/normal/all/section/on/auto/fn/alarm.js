@@ -45,7 +45,6 @@ function fnAlarm(bld, sect, obj, s, se, seB, m, am, acc, resultFan, alrBld, alrA
 	// 	' = ',
 	// 	a.filter((e) => e[0]),
 	// )
-	console.log(11, alr, a)
 	return { alrS, isCO2work, ban, alrSe, alr, notDur }
 }
 
