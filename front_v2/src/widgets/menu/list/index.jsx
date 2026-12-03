@@ -1,9 +1,9 @@
+import { useState, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import useEquipStore from '@store/equipment';
-import data from '../../def';
 import Item from './item';
 import style from '../style.module.css';
-import { useState, useEffect, useMemo } from 'react';
+import data from '@src/page/settings/def'
 
 //Отображение списка  настроек
 export default function List({ clsList, clsItem }) {

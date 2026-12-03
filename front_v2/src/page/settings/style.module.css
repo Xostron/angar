@@ -1,31 +1,8 @@
 .main {
   position: relative;
   display: flex;
-  /* flex-direction: column; */
   background-color: var(--c-grey-lighter);
   z-index: 1;
   padding: 24px;
   gap: 24px;
 }
-
-.content {
-  width: calc(100% - (206px * 2 + 8px));
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  row-gap: 16px;
-}
-
-.setting {
-  height: calc(100% - 76px);
-  background-color: antiquewhite;
-}
-
-.buttons {
-  display: flex;
-  justify-content: end;
-  background-color: azure;
-}
-
-
-

@@ -2,13 +2,12 @@ import { useNavigate, useParams } from 'react-router-dom';
 import useOutputStore from '@src/entities/store/output';
 import useInputStore from '@src/entities/store/input';
 import useEquipStore from '@src/entities/store/equipment';
-import { useShallow } from 'zustand/react/shallow';
-import style from './style.module.css';
-import Menu from './menu';
-import def from './def';
 import { rack } from './fn';
 import { useMemo } from 'react';
-import Button from '@src/shared/ui/button/btn';
+import style from './style.module.css';
+import Menu from '@src/widgets/menu';
+import SettingContainer from './container';
+import ItemSetting from './item_setting';
 
 export default function SettingsPage() {
   const { buildingId: idB, type } = useParams();
@@ -83,25 +82,17 @@ export default function SettingsPage() {
     sendTune,
     onSwitch,
   );
-  //   console.log(11, data);
 
   // ***************** Стили *****************
   // const sumStg = kindList.length + def.length
   // const { st, stl, sth, stn } = sty(data, sumStg)
   return (
     <main className={style.main}>
-      <section className={style.content}>
-        <div className={style.setting}></div>
-        <div className={style.buttons}>
-          <Button
-            label="Записать"
-            disabled={false}
-            onClick={() => {
-              console.log(123);
-            }}
-          />
-        </div>
-      </section>
+      <SettingContainer>
+        {data.list.map((el) => (
+          <ItemSetting el={el} />
+        ))}
+      </SettingContainer>
 
       <Menu type="nav" />
     </main>
