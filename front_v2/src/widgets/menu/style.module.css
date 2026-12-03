@@ -1,0 +1,61 @@
+/* Страница меню */
+.setting_menu {
+  display: flex;
+  /* align-items: center; */
+  background-color: var(--c-grey-lighter);
+}
+
+.list_menu {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  height: 824px;
+  gap: 16px;
+  padding: 24px;
+}
+
+.setm {
+  display: flex;
+  border-radius: 12px;
+  padding: 16px 20px;
+  width: calc(100% / 5 - 15px);
+  min-width: 215px;
+  height: calc(824px / 5 - 16px);
+  background-color: var(--c-white);
+  gap: 16px;
+  align-items: center;
+
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 28px;
+  color: var(--c-navy);
+  text-decoration: none;
+}
+
+/* Боковая панель меню */
+/* Боковая панель настроек */
+.list_navmenu {
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  row-gap: 4px;
+  width: calc(206px * 2 - 8px);
+}
+
+.item_navmenu {
+  display: flex;
+  align-items: center;
+  width: calc(100% / 2 - 8px);
+  height: calc(100% / 12 - 4px);
+  background-color: var(--c-white);
+  border-radius: 8px;
+  padding: 8px;
+  gap: 8px;
+
+  text-decoration: none;
+  color: var(--c-navy);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 23px;
+}

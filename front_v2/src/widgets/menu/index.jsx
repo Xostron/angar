@@ -9,7 +9,7 @@ import style from './style.module.css';
  * @param {string} props.type menu - страница меню
  * @returns
  */
-export default function Menu({ clsItem, clsList, type = 'menu' }) {
+export default function Menu({ type = 'menu' }) {
   return type === 'menu' ? (
     // Страница меню настроек
     <main className={style.setting_menu}>
@@ -17,6 +17,6 @@ export default function Menu({ clsItem, clsList, type = 'menu' }) {
     </main>
   ) : (
     // Боковая панель настроек
-    <List clsList={clsList} clsItem={clsItem} />
+    <List clsList={style.list_navmenu} clsItem={style.item_navmenu} />
   );
 }

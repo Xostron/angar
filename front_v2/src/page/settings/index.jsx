@@ -103,11 +103,7 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <Menu
-        clsItem={style.item_navmenu}
-        clsList={style.list_navmenu}
-        type="nav"
-      />
+      <Menu type="nav" />
     </main>
   );
 
