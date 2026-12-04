@@ -10,7 +10,7 @@ const dictSize = {
     rowGap: 12,
     gap: 20,
   },
-  add: {
+  more: {
     width: 702,
     height: 110,
     rowGap: 12,

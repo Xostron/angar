@@ -73,7 +73,7 @@ export default function fnCell(
 					value: value instanceof Array ? value[0] : value,
 					setValue,
 					factory,
-					...pickBE(code, value),
+					...valMore(code, value),
 				})
 				if (mark.list.length === 1) result.push({ field: 'text', value: ml.value })
 				break
@@ -112,7 +112,7 @@ export default function fnCell(
 }
 
 // Только для "Таймер запрет", данные необходимые для сохранения на первой странице
-function pickBE(code, value) {
+function valMore(code, value) {
 	if (code != 'idle' && code != 'idleCold') return {}
 	return { idx: 0, arrV: value }
 }

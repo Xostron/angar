@@ -1,6 +1,6 @@
 import def from '../def/index';
 import listVlv from '../def/tuneup/fn';
-import setting from './row';
+import setting from './card';
 
 /**
  * Конфиг grid сетки для таблиц настроек
@@ -65,55 +65,43 @@ function sty(data, sum) {
  */
 function rack(
   obj,
-  stgV,
+  getValueSetting,
   delRowSettingAu,
   setSettingAu,
   sendSettingAu,
   sendTune,
   onSwitch,
 ) {
-  const {
-    fct,
-    bldType,
-    type: code,
-    build: buildingId,
-    equipSect,
-    retainTune,
-    tune,
-    prd,
-    curPrd,
-    // show,
-    // skip
-  } = obj;
+  const { idB, typeStg, bldType, prd, fct, retainTune, tune, equipSect } = obj;
 
   const data = { list: [] };
   // Настройка: Калибровка клапанов
-  if (code === 'tuneup' && bldType !== 'cold') {
-    const d = def[code];
+  if (typeStg === 'tuneup' && bldType !== 'cold') {
+    const d = def[typeStg];
     d.list = listVlv(equipSect, retainTune, tune, onSwitch);
     d.warn = { ...d.warn, fnYes: sendTune };
     return d;
   }
-
   // Строки с настройками
   data.list = setting(
+    idB,
+    typeStg,
+    prd,
     fct?.list,
-    code,
-    buildingId,
-    stgV,
+    getValueSetting,
     delRowSettingAu,
     setSettingAu,
     sendSettingAu,
-    prd === curPrd,
   );
 
+  console.log(22, data);
   // Окно подтверждения warn
   data.warn = {
     type: 'warn',
     title: `${fct?.name}`,
     text: `Сохранить настройки?`,
     fnYes: sendSettingAu,
-    code,
+    code: typeStg,
   };
   return data;
 }

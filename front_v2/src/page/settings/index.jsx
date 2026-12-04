@@ -33,13 +33,14 @@ export default function SettingsPage() {
   //   Продукт склада
   const prd = inputStore?.retain?.[idB]?.product?.code;
 
-  // 2. Вычисляем значения через useMemo
+  // Рама склада
   const bld = useMemo(() => getBld(idB), [getBld, idB]);
+  //   hide - Настройки скрыть|показать
   const skip = useMemo(
     () => getSkip?.(idB, type, inputStore),
     [getSkip, idB, type, inputStore],
   );
-
+  //   Заводские значения
   const fct = useMemo(
     () => getFactory(skip, type, prd),
     [getFactory, skip, type, prd],
@@ -59,23 +60,23 @@ export default function SettingsPage() {
   // ***************** Экраны - Настроек *****************
   const o = {
     idB,
+    typeStg: type,
     bldType,
-    type,
     prd,
-    equipSect,
     fct,
     retainTune,
     tune,
+    equipSect,
   };
 
+  //   Статичные данные для отображения настроек
+  // (иконка, текст, заводское значение, ед измерения, тип поля)
+  // Пользовательских значений тут нет, они вписываются по факту
+  // при рендере компонента
+//  console.log(11, ) 
   const data = rack(
     o,
-    {
-      getValueSetting,
-      build: idB,
-      type,
-      prd,
-    },
+    getValueSetting,
     delRowSettingAu,
     setSettingAu,
     sendSettingAu,
