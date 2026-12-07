@@ -81,7 +81,12 @@ function InputNum({
   console.log(data_size);
   return (
     <>
-      <div className={cl} style={dictSize?.[size] ?? {}} onClick={onFocus}>
+      <div
+        className={cl}
+        style={dictSize?.[size] ?? {}}
+        onClick={onFocus}
+        data-size={data_size}
+      >
         {icon && <img src={icon} />}
         <input
           ref={inputRef}
@@ -97,7 +102,6 @@ function InputNum({
           readOnly={readOnly}
           title={title}
           onBlur={onBlur}
-          data-size={data_size}
         />
         <span
           className={`${style.unit} ${value === '' ? style.placeholder : ''} ${err ? style.error : ''}`}

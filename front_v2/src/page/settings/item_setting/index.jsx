@@ -7,7 +7,7 @@ export default function ItemSetting({ el, isAuth }) {
   return (
     <div className={style.container}>
       <div className={style.name}>
-        {icon && <img width="26" height="26" src={icon} alt="icon" />}
+        {icon && <img width="32" height="32" src={icon} alt="icon" />}
         <span>{name}</span>
       </div>
       <div className={style.list}>
@@ -23,16 +23,18 @@ function Field({ el, isAuth, length = '1' }) {
     case 'input':
       return (
         <div className={style.field}>
-          {/* <span className={style}>{el.value}</span> */}
+          <span className={style.factory}>
+            {el.value} {el?.unit ?? ''}
+          </span>
           <InputNum
             data_size={length}
             size="notused"
-            cls={style.input}
+            cls={style.inputStg}
             type={el.type}
             min={el.min}
             max={el.max}
             step={el.step}
-            // value={corr}
+            // value={10}
             // setValue={}
             placeholder={0}
             unit={el.unit}

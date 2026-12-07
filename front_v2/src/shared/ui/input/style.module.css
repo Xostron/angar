@@ -18,30 +18,23 @@
   user-select: none;
   pointer-events: none;
   white-space: nowrap;
-  /* background-color: red; */
   &.placeholder {
     color: var(--c-grey);
-    /* text-align: center; */
-  }
-  &.sensor {
   }
 }
 
 .input {
   field-sizing: content;
-  /* text-align: center; */
   min-width: 1ch;
   padding: 0;
   outline: none;
   border: none;
   background-color: transparent;
-  /* background-color: green; */
   line-height: 20px;
   font-size: 16px;
   font-weight: 500;
   &::placeholder {
     color: var(--c-grey);
-    /* text-align: center; */
   }
 }
 /* Для Chrome, Safari, Edge, Opera */
@@ -63,4 +56,23 @@
   background-color: var(--c-red-light);
   border-color: var(--c-red) !important;
   color: var(--c-red);
+}
+
+/* Экран настроек
+size - кол-во инпутов в карточке */
+.inputContainer[data-size='1'] {
+  width: 200px;
+  height: 56px;
+}
+.inputContainer[data-size='2'] {
+  width: 140px;
+  height: 56px;
+}
+.inputContainer[data-size='3'] {
+  width: 140px;
+  height: 140px;
+}
+.inputContainer[data-size='4'] {
+  width: 100px;
+  height: 100px;
 }
