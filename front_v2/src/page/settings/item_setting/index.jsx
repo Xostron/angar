@@ -1,24 +1,49 @@
+import InputNum from '@src/shared/ui/input';
 import style from './style.module.css';
 
-export default function ItemSetting({ el }) {
-//   console.log(22, el);
+export default function ItemSetting({ el, isAuth }) {
+  // console.log(33, el);
+  const { icon, name, list } = el;
   return (
-    <div className={style.item}>
-      <img src={`/icon/setting/spv.svg`} alt="icon" />
-      <span></span>
-      <div>
-        <span></span>
-        <Field />
+    <div className={style.container}>
+      <div className={style.name}>
+        {icon && <img width="26" height="26" src={icon} alt="icon" />}
+        <span>{name}</span>
+      </div>
+      <div className={style.list}>
+        {!!el.list?.length &&
+          el.list.map((elVal) => <Field isAuth={isAuth} el={elVal} />)}
       </div>
     </div>
   );
 }
 
-function Field({ data }) {
-  switch (data) {
+function Field({ el, isAuth, length = '1' }) {
+  switch (el.field) {
     case 'input':
+      return (
+        <div className={style.field}>
+          {/* <span className={style}>{el.value}</span> */}
+          <InputNum
+            data_size={length}
+            size="notused"
+            cls={style.input}
+            type={el.type}
+            min={el.min}
+            max={el.max}
+            step={el.step}
+            // value={corr}
+            // setValue={}
+            placeholder={0}
+            unit={el.unit}
+            disabled={!isAuth}
+          />
+        </div>
+      );
+    case 'switch':
       return <></>;
-
+    case 'choice':
+      return <></>;
     default:
       return <></>;
   }

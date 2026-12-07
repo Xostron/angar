@@ -5,14 +5,18 @@
   flex-direction: column;
   row-gap: 16px;
   color: var(--c-grey);
+  justify-content: space-between;
 }
-
+/* Список настроек */
 .children {
-  /* height: calc(100% - 76px); */
-  height: 100%;
+  max-height: calc(100% - 76px);
   background-color: antiquewhite;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
 }
 
+/* Кнопки управления и Сохранения */
 .paging {
   display: flex;
   align-items: center;
@@ -21,6 +25,4 @@
 
 .buttons {
   display: flex;
-  justify-content: end;
-  /* background-color: azure; */
 }

@@ -94,7 +94,7 @@ function rack(
     sendSettingAu,
   );
 
-  console.log(22, data);
+//   console.log(22, data);
   // Окно подтверждения warn
   data.warn = {
     type: 'warn',

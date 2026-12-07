@@ -2,7 +2,7 @@ import defValue from './def_value';
 
 // Поля пользовательского ввода в карточке
 // Зависит от типа карточки:
-export default function fnList(
+export default function fnValueOfCard(
   idB,
   typeStg,
   prd,

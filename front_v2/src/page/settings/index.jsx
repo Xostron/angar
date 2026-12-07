@@ -8,9 +8,11 @@ import style from './style.module.css';
 import Menu from '@src/widgets/menu';
 import SettingContainer from './container';
 import ItemSetting from './item_setting';
+import useAuthStore from '@src/entities/store/auth';
 
 export default function SettingsPage() {
   const { buildingId: idB, type } = useParams();
+  const isAuth = useAuthStore((s) => s.isAuth);
   // ***************** Функции *****************
   const getBld = useEquipStore((s) => s.getBld);
   //  Калибровка клапанов
@@ -73,7 +75,7 @@ export default function SettingsPage() {
   // (иконка, текст, заводское значение, ед измерения, тип поля)
   // Пользовательских значений тут нет, они вписываются по факту
   // при рендере компонента
-//  console.log(11, ) 
+  //  console.log(11, )
   const data = rack(
     o,
     getValueSetting,
@@ -91,7 +93,7 @@ export default function SettingsPage() {
     <main className={style.main}>
       <SettingContainer>
         {data.list.map((el) => (
-          <ItemSetting el={el} />
+          <ItemSetting el={el} isAuth={isAuth} />
         ))}
       </SettingContainer>
 

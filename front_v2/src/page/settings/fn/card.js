@@ -1,21 +1,17 @@
-import fnList from './list_value_card';
+import fnValueOfCard from './list_value_card';
 
 /**
- * Формирование списка текущего типа настройки
- * @param {object[]} list 
- * @param {string} code Код настройки 
+ * Формирование списка карточек настроек
  * @param {string} idB ИД склада
- * @param {object} stgV = {
-      getValueSetting,
-      build: idB,
-      type,
-      prd,
-    },
- * @param {*} delRowSettingAu 
- * @param {*} setSettingAu 
- * @param {*} sendSettingAu 
- * @param {*} showHid 
- * @returns 
+ * @param {string} typeStg Код настройки
+ * @param {string} prd Код продукта
+ * @param {object[]} fctList Заводлские настройки
+ * @param {function} getValueSetting
+ * @param {function} delRowSettingAu
+ * @param {function} setSettingAu
+ * @param {function} sendSettingAu
+ * @param {function} showHid
+ * @returns
  */
 export default function setting(
   idB,
@@ -45,7 +41,7 @@ export default function setting(
       );
 }
 
-// Карточка еденицы настройки
+// Карточка настройки
 function fnCard(
   mark,
   idB,
@@ -58,7 +54,7 @@ function fnCard(
   getValueSetting,
 ) {
   const r = {};
-  r.icon = mark._icon ? `/icon/setting/${mark._icon}.svg` : '';
+  r.icon = mark._icon ? `/icon/setting/${typeStg}/${mark._icon}.svg` : '';
   r.name = mark._name;
   r.order = mark._order;
 
@@ -86,7 +82,7 @@ function fnCard(
   // hide - зависимости: в строке имеют 2 и более зависымых значений
   // образуют группу из n зависмости, где активной является одна из них
   // more - массив значений, которые отображаются в модальном окне
-  r.list = fnList(
+  r.list = fnValueOfCard(
     idB,
     typeStg,
     prd,
@@ -100,14 +96,6 @@ function fnCard(
   //   console.log(44, r);
   return r;
 }
-
-// Код ячейки, в зависимости от данного кода ячейке
-// присваивается разный компонент
-const dictCode = {
-  1: 'info',
-  2: 'text-collapse',
-  3: 'more',
-};
 
 // Определение типа карточки: массив значений: таймеры запретов
 function isMore(mark) {

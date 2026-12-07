@@ -1,3 +1,41 @@
-.item {
-  background-color: rgb(101, 239, 108);
+.container {
+  display: flex;
+  background-color: var(--c-white);
+  padding: 39px;
+  padding-left: 32px;
+  padding-right: 16px;
+  border-radius: 12px;
+  width: calc(50% - 12px);
+  align-content: center;
+  align-items: center;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 50%;
+  background-color: aqua;
+  min-width: 30%;
+  max-width: 60%;
+}
+
+.list {
+  display: flex;
+}
+
+.input[data-size='1'] {
+  width: 200px !important;
+  height: 56px !important;
+  background-color: antiquewhite;
+}
+.input[data-size='0'] {
+  width: 200px !important;
+  height: 56px !important;
+  background-color: antiquewhite;
+}
+.input[data-size='2'] {
+  width: 200px !important;
+  height: 56px !important;
+  background-color: antiquewhite;
 }

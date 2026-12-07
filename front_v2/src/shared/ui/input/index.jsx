@@ -22,6 +22,7 @@ function InputNum({
   keyboardContainer, // Контейнер для портала (опционально)
   showInput = true,
   cls,
+  data_size = '1',
 }) {
   const [err, setErr] = useState(false);
 
@@ -77,7 +78,7 @@ function InputNum({
   const cl = [`${style.inputContainer} ${err ? style.error : ''}`, cls].join(
     ' ',
   );
-
+  console.log(data_size);
   return (
     <>
       <div className={cl} style={dictSize?.[size] ?? {}} onClick={onFocus}>
@@ -96,6 +97,7 @@ function InputNum({
           readOnly={readOnly}
           title={title}
           onBlur={onBlur}
+          data-size={data_size}
         />
         <span
           className={`${style.unit} ${value === '' ? style.placeholder : ''} ${err ? style.error : ''}`}

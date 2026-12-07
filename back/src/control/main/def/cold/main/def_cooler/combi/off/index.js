@@ -38,7 +38,7 @@ function off(fnChange, accCold, acc, se, s, bld, clr) {
 			msgB(
 				bld,
 				80,
-				`${accCold.tgtTprd?.toFixed(1) ?? '--'} °C. Зад. вл. = ${s?.mois?.humidity ?? '--'}`,
+				`${accCold.tgtTprd?.toFixed(1) ?? '--'} °C. Зад. вл. = ${s?.mois?.humidity ?? '--'}. Зад. канала = ${accCold.tgtTcnl?.toFixed(1) ?? '--'} °C`,
 			),
 		)
 		return
