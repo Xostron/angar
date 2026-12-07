@@ -9,7 +9,14 @@ function fnCC(obj, s, m, bld, alarm, prepare, acc, resultFan) {
 	acc.CC ??= {}
 	// Аккумулятор склада комби-холодильника
 	const accCold = readAcc(bld._id, 'combi')?.cold
-
+	// Если время ожидания = 0 , то ВНО выключаем
+	if (s.coolerCombi.stop === 0) {
+		resultFan.force.push(false)
+		resultFan.stg.push(null)
+		delExtra(bld._id, null, 'vent', 'work')
+		delExtra(bld._id, null, 'vent', 'wait')
+		return
+	}
 	// Ожидание обдува начинается после достижения задания
 	acc.CC.wait = accCold?.finishTarget
 	let time = compareTime(acc.CC.wait, s.coolerCombi.stop)
@@ -21,7 +28,7 @@ function fnCC(obj, s, m, bld, alarm, prepare, acc, resultFan) {
 			null,
 			'vent',
 			msgB(bld, 87, `${remTime(acc.CC.wait, s.coolerCombi.stop)}`),
-			'wait'
+			'wait',
 		)
 		delExtra(bld._id, null, 'vent', 'work')
 		return
@@ -34,7 +41,7 @@ function fnCC(obj, s, m, bld, alarm, prepare, acc, resultFan) {
 		null,
 		'vent',
 		msgB(bld, 88, `${remTime(acc.CC.work, s.coolerCombi.work)}`),
-		'work'
+		'work',
 	)
 	resultFan.force.push(true)
 	resultFan.stg.push('coolerCombi')
