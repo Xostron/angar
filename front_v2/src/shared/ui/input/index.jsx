@@ -78,7 +78,6 @@ function InputNum({
   const cl = [`${style.inputContainer} ${err ? style.error : ''}`, cls].join(
     ' ',
   );
-  console.log(data_size);
   return (
     <>
       <div

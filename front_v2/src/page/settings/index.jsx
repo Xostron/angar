@@ -93,7 +93,7 @@ export default function SettingsPage() {
     <main className={style.main}>
       <SettingContainer>
         {data.list.map((el) => (
-          <ItemSetting el={el} isAuth={isAuth} />
+          <ItemSetting el={el} typeStg={type} isAuth={isAuth} />
         ))}
       </SettingContainer>
 

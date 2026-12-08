@@ -45,13 +45,20 @@ const useInputStore = create((set, get) => ({
     ) {
       // if (code[0]=='cooler') console.log(22, code, stgV?.[code[0]]?.[code[1]])
       // Без продукта
-      if (code?.length === 1) return stgV?.[code[0]] ?? factory;
-      if (code?.length === 2) return stgV?.[code[0]]?.[code[1]] ?? factory;
+      if (code?.length === 1) {
+        return stgV?.[code[0]] ?? factory;
+      }
+      if (code?.length === 2) {
+        return stgV?.[code[0]]?.[code[1]] ?? factory;
+      }
     } else {
       // С продуктом
-      if (code?.length === 1) return stgV?.[prd?.code]?.[code[0]] ?? factory;
-      if (code?.length === 2)
-        return stgV?.[prd?.code]?.[code[0]]?.[code[1]] ?? factory;
+      if (code?.length === 1) {
+        return stgV?.[prd]?.[code[0]] ?? factory;
+      }
+      if (code?.length === 2) {
+        return stgV?.[prd]?.[code[0]]?.[code[1]] ?? factory;
+      }
     }
   },
   // Получить готовое значение с датчика (с коррекцией)

@@ -15,7 +15,6 @@ export default function Cell({ data, i, j }) {
 	const { settingAu, prd, hid } = useOutputStore()
 	// Код ячейки = mark._code + '.' + ml._code
 	const code = data?.code?.split('.')
-
 	// if (data.code == 'cooler.begin') console.log(11, data === current)
 
 	// Значение поля

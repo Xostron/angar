@@ -9,10 +9,9 @@
 }
 /* Список настроек */
 .children {
-  max-height: calc(100% - 76px);
-  background-color: antiquewhite;
   display: flex;
   flex-wrap: wrap;
+  max-height: calc(100% - 76px);
   gap: 24px;
 }
 

@@ -10,14 +10,14 @@ export default function usual(
   getValueSetting,
 ) {
   // Код значения настройки
-  const code = mark._code + '.' + ml._code;
+  const _code = mark._code + '.' + ml._code;
   //   Заводское значение
   const factory =
     typeStg == 'idle' || typeStg == 'idleCold'
       ? [ml?.value ?? '']
       : (ml?.value ?? '');
   //   Пользовательское значение
-  const value = getValueSetting(code.split('.'), idB, typeStg, prd, factory);
+  const value = getValueSetting(_code.split('.'), idB, typeStg, prd, factory);
   //  Функция для изменения пользовательского значения
   const setValue = (value, idx, arrV) =>
     setSettingAu({
@@ -29,9 +29,8 @@ export default function usual(
       idx,
       arrV,
     });
-
   const r = {
-    code,
+    _code,
     value,
     setValue,
     factory,
@@ -46,7 +45,7 @@ export default function usual(
       r.step = 0.1;
       r.min = ml.min;
       r.max = ml.max;
-      r._acv = ml._acv ?? false;
+    //   r._acv = ml._acv ?? false;
       r.unit = ml.unit;
       break;
     //   Переключатель
