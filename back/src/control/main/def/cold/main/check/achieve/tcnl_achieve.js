@@ -10,7 +10,7 @@ const { wrAchieve } = require('@tool/message/achieve')
 function achieveTgt(bld, accCold, s) {
 	const txt = `T зад. канала = ${accCold.tgtTcnl?.toFixed(1) ?? '--'}°C. Т зад. прод. = ${
 		accCold.tgtTprd?.toFixed(1) ?? '--'
-	}°C. Зад. вл. = ${s?.mois?.humidity ?? '--'}%. Зад. канала = ${accCold.tgtTcnl?.toFixed(1) ?? '--'} °C`
+	}°C. Зад. вл. = ${s?.mois?.humidity ?? '--'}%`
 	wrAchieve(bld._id, bld.type, msgB(bld, 81, txt))
 }
 

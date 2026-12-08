@@ -36,8 +36,9 @@ function coolers(bld, sect, bdata, seS, mS, alr, fnChange, obj) {
 		if (
 			denied.combi(bld, sect, clr, bdata, alr, stateCooler, fnChange, obj) ||
 			isAllStarted(bld._id, clr.sectionId, obj)
-		)
+		) {
 			continue
+		}
 		// Датчики секции и испарителя
 		const seClr = { ...seS, cooler: {} }
 		seClr.cooler = seS.cooler[clr._id]
@@ -55,8 +56,7 @@ function coolers(bld, sect, bdata, seS, mS, alr, fnChange, obj) {
 			) &&
 			cooler.combi?.[stateCooler?.state]
 		) {
-			// console.log(88, stateCooler?.state)
-			cooler.combi?.[stateCooler?.state](
+			const debugStateClr = cooler.combi?.[stateCooler?.state](
 				fnChange,
 				accAuto.cold,
 				accAuto.cold[clr._id],
@@ -66,6 +66,7 @@ function coolers(bld, sect, bdata, seS, mS, alr, fnChange, obj) {
 				clr,
 				obj,
 			)
+			console.log(11, debugStateClr)
 		}
 	}
 	// Отключение запрещенных к работе испарителей с проверкой на дублирование ВНО

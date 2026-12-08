@@ -3,7 +3,9 @@ const { delExtra, wrExtra } = require('@tool/message/extra')
 const { compareTime, remTime } = require('@tool/command/time')
 const { readAcc } = require('@store/index')
 
-// Комби-холод. Тпродукта достигла задания
+// Комби-холод. Тпродукта достигла задания.
+// Периодическое включение ВНО с проверкой темп
+// задания в конце обудва.
 function fnCC(obj, s, m, bld, alarm, prepare, acc, resultFan) {
 	delExtra(bld._id, null, 'vent', 'on')
 	acc.CC ??= {}

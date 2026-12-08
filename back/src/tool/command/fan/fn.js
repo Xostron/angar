@@ -16,13 +16,14 @@ function fnACmd(bld, resultFan, obj, bdata, isNormal) {
 	if (!bdata?.s) return
 	const idB = bld._id
 	const delay = bdata.s.fan.delay * 1000
+	// Запрет работы ВНО
 	resultFan.list.forEach((idS) => {
 		const mode = obj.retain?.[bld._id]?.mode?.[idS]
 		const st = getStateClr(idS, obj)
 		const a = [
 			[!obj?.retain?.[idB]?.start, 'Склад выключен'],
-			[isExtralrm(idB, idS, 'local'), 'Нет переключателя на щите'],
-			[isExtralrm(idB, null, 'local'), 'Нет переключателя на щите'],
+			[isExtralrm(idB, idS, 'local'), 'Переключателя на щите'],
+			[isExtralrm(idB, null, 'local'), 'Переключателя на щите'],
 			[!obj?.retain?.[idB]?.mode?.[idS], 'Секция не в авто'],
 			[!isCoolerCombiOn(bld, bdata), 'Комби-холод: испарители выключены'],
 			[
@@ -40,12 +41,13 @@ function fnACmd(bld, resultFan, obj, bdata, isNormal) {
 			[isExtralrm(idB, idS, 'alrClosed') && mode === true && isNormal, 'Низкая темп. канала'],
 			[isExtralrm(idB, null, 'alrClosed') && mode === true, 'Низкая темп. канала'],
 		]
+		// Выключение ВНО
 		if (a.filter((el) => el[0]).length > 0) {
 			setACmd('fan', idS, { delay, type: 'off', force: null, max: null })
 			return
 		}
 
-		// Принудительное включение ВНО: удаление СО2, внутренняя вентиляция
+		// Принудительное включение ВНО: удаление СО2, внутренняя вентиляция - обдув датчиков
 		if (resultFan.force.includes(true)) {
 			rfs = getRFstg(resultFan.stg)
 			// console.log(115, resultFan.stg, rfs, bdata?.s?.[rfs]?.max)
@@ -58,7 +60,8 @@ function fnACmd(bld, resultFan, obj, bdata, isNormal) {
 			return
 		}
 
-		// Если нет блокировок и нет принудительного, то включаем по состоянию start
+		// Обычная работа вентиляции (температура канала, 
+		// постоянная вентиляция-настройка "ХОЛОДИЛЬНИК С")
 		setACmd('fan', idS, {
 			delay,
 			type: start ? 'on' : 'off',

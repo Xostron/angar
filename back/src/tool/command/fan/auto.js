@@ -27,8 +27,10 @@ function combi(bld, obj, s, seB, m, resultFan, bdata) {
 	// console.log('\n------------SOFT_COMBI_COLD------------', bld.name)
 	// Формирование aCmd: команда авторежима на вкл/выкл ВНО
 	// durVent(bld, obj, s, seB, m, resultFan, bdata)
+	// console.log(22, resultFan)
 	fnACmd(bld, resultFan, obj, bdata, false)
 	// Плавный пуск/стоп ВНО склада
+	console.log(222, resultFan)
 	soft(bld, obj, s, seB, m, resultFan, bdata, 'cold')
 	// console.log('------------SOFT_COMBI_COLD------------', bld.name, '\n')
 }

@@ -17,11 +17,11 @@ function off(fnChange, accCold, acc, se, s, bld, clr) {
 			acc.state.waitDefrost = null
 			accCold.targetDT = new Date()
 			fnChange(0, 0, 0, 1, 0, 'drain', clr)
-			return
+			return clr?.name + ' off-1'
 		}
 		// console.log('\tНе все испарители закончили оттайку, ждем')
 		// Не все испарители закончили оттайку, ждем дальше в паузе
-		return
+		return clr?.name + ' off-2'
 	}
 	// Время работы в текущем режиме
 	onTime('off', acc)
@@ -30,7 +30,7 @@ function off(fnChange, accCold, acc, se, s, bld, clr) {
 	// по достижению задания
 	if (accCold.finishTarget) {
 		// console.log('\toff', 'Выключен по достижению задания', s?.coolerCombi?.stop)
-		// По окончанию времени достижения задания -> включается внутренняя вентиляция ОБДУВ
+		// По окончанию Время остановки по достижению задания -> включается внутренняя вентиляция ОБДУВ
 		// По окончанию обдува сбрасывается accCold.finishTarget=null
 		wrAchieve(
 			bld._id,
@@ -41,10 +41,10 @@ function off(fnChange, accCold, acc, se, s, bld, clr) {
 				`${accCold.tgtTprd?.toFixed(1) ?? '--'} °C. Зад. вл. = ${s?.mois?.humidity ?? '--'}. Зад. канала = ${accCold.tgtTcnl?.toFixed(1) ?? '--'} °C`,
 			),
 		)
-		return
+		return clr?.name + ' off-3'
 	}
-
 	check.combi(fnChange, 'off', accCold, acc, se, s, bld, clr)
+	return clr?.name + ' off-4'
 	//Выключен по достижению задания
 }
 
