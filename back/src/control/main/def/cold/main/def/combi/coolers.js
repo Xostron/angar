@@ -66,7 +66,7 @@ function coolers(bld, sect, bdata, seS, mS, alr, fnChange, obj) {
 				clr,
 				obj,
 			)
-			console.log(11, debugStateClr)
+			// console.log(99, debugStateClr)
 		}
 	}
 	// Отключение запрещенных к работе испарителей с проверкой на дублирование ВНО

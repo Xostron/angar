@@ -9,6 +9,7 @@ const fnSolHeat = require('../fn/sol_heat')
 const initAllStarted = require('../fn/all_started')
 const { fnLimit } = require('../fn/vent')
 const { isCombiCold } = require('@tool/combi/is')
+const { fnCCfanConst } = require('../fn/cc_fan_const')
 
 /**
  * Плавный пуск ВНО в секции на контакторах
@@ -33,8 +34,10 @@ function fc(bld, idS, obj, aCmd, fanFC, fans, solHeat, s, seB, seS, idx, bdata, 
 	const acc = init(bld, idS, obj, bdata, s, who, 'fc', fans.length)
 
 	// 1. Разрешение на работу
-	if (turnOff(fanFC, fans, solHeat, bld, idS, obj, aCmd, acc, s, bdata, isCC, where))
-		return //console.log(22, idS, 'запрет')
+	if (turnOff(fanFC, fans, solHeat, bld, idS, obj, aCmd, acc, s, bdata, isCC, where)) {
+		if (where == 'cold') delete acc?.vnoConst
+		return
+	}
 
 	// 2. Регулирование по давлению/темпе канала
 	let { on, off } = defOnOff[who](bld._id, idS, bdata.accAuto, obj, seS, s)
@@ -61,6 +64,10 @@ function fc(bld, idS, obj, aCmd, fanFC, fans, solHeat, s, seB, seS, idx, bdata, 
 	// 6. Непосредственное вкл/выкл
 	turnOn(fanFC, fans, solHeat, bld._id, acc, s, max, off, isCC, where)
 	// console.log(112, idS)
+	// 7. Комби-холод: Постоянная вентиляция
+	// работает совместно с основным алгоритмом управления ВНО.
+	// Всегда держит включенными определенное кол-во ВНО, в режиме холода.
+	fnCCfanConst(bld, idS, obj, fanFC, fans, on, off, s, isCC, acc)
 	// console.table(acc)
 }
 
