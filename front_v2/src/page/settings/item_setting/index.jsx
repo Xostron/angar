@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import InputNum from '@src/shared/ui/input';
 import style from './style.module.css';
+import Switch from '@src/shared/ui/button/switch';
 
 export default function ItemSetting({ el, typeStg, isAuth }) {
   // console.log(33, el);
@@ -61,6 +62,14 @@ function Field({ el, typeStg, isAuth, length = '1' }) {
           <span className={style.factory}>
             {el.factory ? 'Вкл' : 'Выкл'} {el?.unit ?? ''}
           </span>
+          <Switch
+            value={value}
+            setValue={(e) => {
+              setValue((prev) => !prev);
+              el.setValue(!value);
+            }}
+            disabled={!isAuth}
+          />
         </div>
       );
     case 'choice':

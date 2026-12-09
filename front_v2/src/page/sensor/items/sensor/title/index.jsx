@@ -10,7 +10,7 @@ function Title1({ el, value, on, actOn, unit, isAuth }) {
         <span>Датчик {el.order}</span>
         <TargetTag value={value} unit={unit} imgOff />
       </div>
-      <Switch value={on} onChange={actOn} disabled={!isAuth} />
+      <Switch value={on} setValue={actOn} disabled={!isAuth} />
     </div>
   );
 }
@@ -22,7 +22,7 @@ function Title2({ el, value, on, actOn, unit, isAuth }) {
       <span>{el.name}</span>
       <div className={style.block_switch}>
         <TargetTag value={value} unit={unit} imgOff />
-        <Switch value={on} onChange={actOn} disabled={!isAuth} />
+        <Switch value={on} setValue={actOn} disabled={!isAuth} />
       </div>
     </div>
   );

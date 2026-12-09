@@ -201,12 +201,12 @@ function PageTest({}) {
         />
         <Switch
           value={on}
-          onChange={() => setOn((prev) => !prev)}
+          setValue={() => setOn((prev) => !prev)}
           disabled={false}
         />
         <Switch
           value={on}
-          onChange={() => setOn((prev) => !prev)}
+          setValue={() => setOn((prev) => !prev)}
           disabled={true}
         />
       </article>
