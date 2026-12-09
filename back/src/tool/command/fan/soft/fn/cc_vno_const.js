@@ -6,12 +6,12 @@ const { compareTime } = require('@tool/command/time')
  * работает совместно с основным алгоритмом управления ВНО.
  * Всегда держит включенными определенное кол-во ВНО, в режиме холода.
  */
-function fnCCfanConst(bld, idS, obj, fanFC, fans, on, off, s, isCC, acc) {
+function fnCCvnoConst(bld, idS, obj, fanFC, fans, on, off, s, isCC, acc) {
 	const max = s?.coolerCombi?.maxVnoConst
 	const startConst = s?.coolerCombi?.ccVnoConst
 	const ff = [fanFC, ...fans].filter(Boolean)
 	if (!isCC || !ff.length || !max || !startConst) {
-		delete acc?.vnoConst?.[idS]
+		delete acc?.vnoConst
 		return
 	}
 	const _MAX_SP = s?.fan?.maxsp ?? 100
@@ -30,7 +30,6 @@ function fnCCfanConst(bld, idS, obj, fanFC, fans, on, off, s, isCC, acc) {
 
 function fnDelay(acc, max, idS) {
 	acc.vnoConst ??= {}
-	acc.vnoConst ??= {}
 	acc.vnoConst.order ??= 0
 	const t = acc.vnoConst.date && compareTime(acc.vnoConst.date, 5000)
 	if (t) {
@@ -39,7 +38,7 @@ function fnDelay(acc, max, idS) {
 	}
 }
 
-module.exports = { fnCCfanConst }
+module.exports = { fnCCvnoConst }
 
 // function fnCCfanConstRelay(bld, idS, obj, fanFC, fans, on, off, s, isCC, acc) {
 

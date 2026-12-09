@@ -22,8 +22,8 @@ function fnACmd(bld, resultFan, obj, bdata, isNormal) {
 		const st = getStateClr(idS, obj)
 		const a = [
 			[!obj?.retain?.[idB]?.start, 'Склад выключен'],
-			[isExtralrm(idB, idS, 'local'), 'Переключателя на щите'],
-			[isExtralrm(idB, null, 'local'), 'Переключателя на щите'],
+			[isExtralrm(idB, idS, 'local'), 'Переключатель на щите'],
+			[isExtralrm(idB, null, 'local'), 'Переключатель на щите'],
 			[!obj?.retain?.[idB]?.mode?.[idS], 'Секция не в авто'],
 			[!isCoolerCombiOn(bld, bdata), 'Комби-холод: испарители выключены'],
 			[
