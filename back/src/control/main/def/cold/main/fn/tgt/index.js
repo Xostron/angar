@@ -35,6 +35,7 @@ function combiTarget(bld, obj, bdata, alr) {
 	const name = bld?.type == 'normal' ? (automode ?? bld?.type) : bld?.type
 	const r = readAcc(bld._id, name)
 	accAuto.cold.tgtTcnl = r?.tcnl
+	accAuto.cold.tgtTprd ??= r?.tgt
 	// console.log(9900, accAuto.cold.tgtTcnl, r?.tcnl, se.tprd, accAuto.tcnl)
 	// accAuto.cold.tgtTcnl = se.tprd - accAuto.setting.cooling.differenceValue
 

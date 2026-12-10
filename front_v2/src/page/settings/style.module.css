@@ -2,7 +2,8 @@
   position: relative;
   display: flex;
   background-color: var(--c-grey-lighter);
-  z-index: 1;
   padding: 24px;
   gap: 24px;
+  /* height: calc(100% - 84px); */
+  height: 100%;
 }
