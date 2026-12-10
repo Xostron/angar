@@ -9,6 +9,7 @@ import InputSelect from '@src/shared/ui/select_input';
 import Select from '@src/shared/ui/select';
 import useEquipStore from '@src/entities/store/equipment';
 import { sAutomode, sProduct } from '@src/shared/api/socket/emit';
+import useAuthStore from '@src/entities/store/auth';
 const dictAutomode = [
   { code: 'drying', name: 'Сушка' },
   { code: 'cooling', name: 'Хранение' },
@@ -26,11 +27,11 @@ const dictAm = {
  * @returns
  */
 function TurnOn({ idB, closeModal, refDialog }) {
+  const isAuth = useAuthStore((s) => s.isAuth);
   // Список продуктов
   const listPrd = useEquipStore((s) => s.getBld(idB)?.product);
   // Изменить продукт
   const setPrd = useOutputStore((s) => s.setPrd);
-  const setSettingAu = useOutputStore((s) => s.setSettingAu);
   //   Включить/выкл склад
   const setStart = useOutputStore((s) => s.setStart);
   //   Изменить авторежим
@@ -73,6 +74,8 @@ function TurnOn({ idB, closeModal, refDialog }) {
           setPrd(p);
         }}
         list={listPrd}
+        icon
+        disabled={!isAuth}
       />
 
       <span className={style.text2}>Выберите режим для запуска склада</span>

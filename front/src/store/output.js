@@ -269,6 +269,7 @@ const useOutputStore = create((set, get) => ({
 
 			// console.log(222, settingAu.value)
 		}
+		// console.log(123, settingAu);
 		set({ settingAu })
 	},
 

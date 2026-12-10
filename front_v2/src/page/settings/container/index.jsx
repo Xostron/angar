@@ -1,7 +1,8 @@
 import { Children, useRef, useState, useEffect } from 'react';
 import PageButton from '@src/shared/ui/button/paging_btn';
-import Button from '@src/shared/ui/button/btn'
+import Button from '@src/shared/ui/button/btn';
 import style from './style.module.css';
+import useModalStore from '@src/entities/store/modal'
 
 const dictSize = {
   usual: {
@@ -23,7 +24,8 @@ const dictSize = {
   },
 };
 
-export default function SettingContainer({ children, stl }) {
+export default function SettingContainer({ children, stl, sendSettingAu }) {
+  const openModal = useModalStore((s) => s.open);
   const height = 835;
   //   Текущая страница
   const [page, setPage] = useState(0);
@@ -57,15 +59,12 @@ export default function SettingContainer({ children, stl }) {
             disabled={page >= totalPage - 1}
             onClick={() => setPage((p) => p + 1)}
           />
-          <Button
-            label="Записать"
-            disabled={false}
-            onClick={() => {
-              console.log(123);
-            }}
-          />
+          <Button label="Записать" disabled={false} onClick={open} />
         </div>
       </div>
     </section>
   );
+  function open() {
+    openModal('ConfirmAction', { fnYes: sendSettingAu });
+  }
 }

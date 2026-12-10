@@ -34,9 +34,12 @@
   color: var(--c-grey);
   border-radius: 8px;
   font-size: 16px;
-  transition:
-    background-color 0.2s,
-    color 0.2s;
+  transition: all 0.3s ease;
+}
+
+.footer__link:active {
+  transform: scale(0.95);
+  background-color: var(--c-blue-darker80);
 }
 
 .footer__link.active {

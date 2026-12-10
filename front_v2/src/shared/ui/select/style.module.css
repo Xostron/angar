@@ -15,13 +15,9 @@
   color: var(--c-navy);
 }
 
-
-
-.container:focus-within {
-  border-color: var(--c-blue-darker);
-}
-
-.container:has(.input:disabled) {
+.disabled {
+  pointer-events: none;
+  cursor: not-allowed;
   opacity: 0.2;
 }
 

@@ -26,7 +26,7 @@ export default function Modal({ show, setShow, list, setValue, value }) {
             }}
             style={st}
           >
-            {el.name}
+            {el.name ?? el.title}
           </span>
         );
       })}

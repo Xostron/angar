@@ -10,14 +10,13 @@ function InputNum({
   setValue,
   placeholder,
   disabled,
-  readOnly,
   min = -99999,
   max = 99999,
   title,
   size = 'normal',
   keyboard = 'numeric',
   defaultValue = '',
-  unit = 'Па',
+  unit = '',
   icon,
   keyboardContainer, // Контейнер для портала (опционально)
   showInput = true,
@@ -78,6 +77,7 @@ function InputNum({
   const cl = [`${style.inputContainer} ${err ? style.error : ''}`, cls].join(
     ' ',
   );
+
   return (
     <>
       <div
@@ -98,7 +98,7 @@ function InputNum({
           onChange={onChange}
           placeholder={placeholder}
           disabled={disabled}
-          readOnly={readOnly}
+          readOnly={needsKeyboard && showKeyboard}
           title={title}
           onBlur={onBlur}
         />
@@ -160,7 +160,7 @@ function InputNum({
 
     // 3. Проверяем регулярным выражением: разрешаем только цифры, один минус в начале и одну точку
     const validNumberRegex = /^-?\d*\.?\d*$/;
-    if (!validNumberRegex.test(inputValue)) {
+    if (type != 'time' && !validNumberRegex.test(inputValue)) {
       return; // Игнорируем ввод некорректных символов (буквы, вторая точка и т.д.)
     }
 
@@ -182,21 +182,26 @@ function InputNum({
 
   // Валидация при потере фокуса (blur)
   function onBlur() {
-    let finalValue = parseFloat(value);
-
-    if (
-      value === '' ||
-      value === '-' ||
-      value === '.' ||
-      value === '-.' ||
-      isNaN(finalValue)
-    ) {
-      finalValue = defaultValue;
+    let finalValue;
+    if (type !== 'time') {
+      finalValue = parseFloat(value);
+      if (
+        value === '' ||
+        value === '-' ||
+        value === '.' ||
+        value === '-.' ||
+        isNaN(finalValue)
+      ) {
+        finalValue = defaultValue;
+      }
+      finalValue = clampValue(finalValue);
+    } else {
+      finalValue = value;
     }
 
     // Приводим к границам и сохраняем уже как чистое число
-    syncKeyboard(clampValue(finalValue));
-    setValue(clampValue(finalValue));
+    syncKeyboard(finalValue);
+    setValue(finalValue);
     setErr(false);
   }
 }

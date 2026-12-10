@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
+import Switch from '@src/shared/ui/button/switch';
 import InputNum from '@src/shared/ui/input';
 import style from './style.module.css';
-import Switch from '@src/shared/ui/button/switch';
+import Select from '@src/shared/ui/select';
 
-export default function ItemSetting({ el, typeStg, isAuth }) {
-  // console.log(33, el);
-  const { icon, name, list } = el;
+export default function CardSetting({ el, typeStg, isAuth }) {
+  //   console.log(33, el);
+  const { icon, name, list, typeCard } = el;
   return (
     <div className={style.container}>
       <div className={style.name}>
@@ -29,7 +30,7 @@ function Field({ el, typeStg, isAuth, length = '1' }) {
   useEffect(() => {
     setValue(el?.value ?? el?.factory ?? '');
   }, [typeStg, el?.value]);
-
+  //   console.log(11, el);
   switch (el.field) {
     case 'input':
       return (
@@ -73,11 +74,17 @@ function Field({ el, typeStg, isAuth, length = '1' }) {
         </div>
       );
     case 'choice':
+      const v = el.list.find((item) => item.code == el.value);
       return (
         <div className={style.field}>
-          <span className={style.factory}>
-            {el.factory} {el?.unit ?? ''}
-          </span>
+          <span className={style.factory}>{el.factory?.[0] ?? el.factory}</span>
+          <Select
+            stl={{ width: '200px' }}
+            value={v}
+            setValue={(a) => el.setValue(a.code)}
+            list={el.list}
+            disabled={!isAuth}
+          />
         </div>
       );
     default:

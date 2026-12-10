@@ -1,14 +1,14 @@
 import { useNavigate, useParams } from 'react-router-dom';
+import { useMemo } from 'react';
+import { rack } from './fn';
 import useOutputStore from '@src/entities/store/output';
 import useInputStore from '@src/entities/store/input';
 import useEquipStore from '@src/entities/store/equipment';
-import { rack } from './fn';
-import { useMemo } from 'react';
-import style from './style.module.css';
-import Menu from '@src/widgets/menu';
-import SettingContainer from './container';
-import ItemSetting from './item_setting';
 import useAuthStore from '@src/entities/store/auth';
+import style from './style.module.css';
+import Menu from '@src/widgets/menu_setting';
+import SettingContainer from './container';
+import CardSetting from './card_setting';
 
 export default function SettingsPage() {
   const { buildingId: idB, type } = useParams();
@@ -91,9 +91,9 @@ export default function SettingsPage() {
   // const { st, stl, sth, stn } = sty(data, sumStg)
   return (
     <main className={style.main}>
-      <SettingContainer>
+      <SettingContainer sendSettingAu={sendSettingAu}>
         {data.list.map((el) => (
-          <ItemSetting el={el} typeStg={type} isAuth={isAuth} />
+          <CardSetting el={el} typeStg={type} isAuth={isAuth} />
         ))}
       </SettingContainer>
 

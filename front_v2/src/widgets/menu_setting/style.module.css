@@ -14,7 +14,7 @@
   padding: 24px;
 }
 
-.setm {
+.item {
   display: flex;
   border-radius: 12px;
   padding: 16px 20px;
@@ -30,6 +30,8 @@
   line-height: 28px;
   color: var(--c-navy);
   text-decoration: none;
+
+  transition: all 0.3s ease;
 }
 
 /* Боковая панель меню */
@@ -58,4 +60,12 @@
   font-weight: 600;
   font-size: 17px;
   line-height: 23px;
+
+  transition: all 0.3s ease;
+}
+
+.item_navmenu:active,
+.item:active {
+  transform: scale(0.95);
+  background-color: var(--c-blue-darker80);
 }

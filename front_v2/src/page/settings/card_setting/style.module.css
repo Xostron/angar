@@ -33,7 +33,7 @@
 .field {
   display: flex;
   align-items: center;
-  width: calc(200px + 100px + 8px);
+  width: calc(200px + 88px);
   justify-content: space-between;
 }
 
@@ -42,7 +42,8 @@
   line-height: 28px;
   font-weight: 600;
   font-size: 20px;
-  width: 100px;
+  /* width: 100px; */
+  min-width: 80px;
 }
 
 .inputStg {

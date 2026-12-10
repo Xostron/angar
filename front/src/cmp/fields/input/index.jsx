@@ -173,6 +173,7 @@ export default function Input({
 		setVal(v)
 		setValue(v)
 	}
+	
 	function onBlur(e) {
 		let v = e.target.value
 		if (v < mini) {
