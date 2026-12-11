@@ -69,3 +69,8 @@
   transform: scale(0.95);
   background-color: var(--c-blue-darker80);
 }
+
+.active {
+  background-color: var(--c-blue-darker);
+  color: var(--c-white);
+}

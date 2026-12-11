@@ -2,7 +2,7 @@ import { Children, useRef, useState, useEffect } from 'react';
 import PageButton from '@src/shared/ui/button/paging_btn';
 import Button from '@src/shared/ui/button/btn';
 import style from './style.module.css';
-import useModalStore from '@src/entities/store/modal'
+import useModalStore from '@src/entities/store/modal';
 
 const dictSize = {
   usual: {
@@ -21,6 +21,12 @@ const dictSize = {
     width: 1428,
     height: 144,
     rowGap: 12,
+  },
+  group: {
+    width: 702,
+    height: null, // 110px * N (кол-во настроек в группе)
+    rowGap: 12,
+    gap: 20,
   },
 };
 

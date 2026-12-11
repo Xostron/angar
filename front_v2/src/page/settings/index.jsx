@@ -92,8 +92,8 @@ export default function SettingsPage() {
   return (
     <main className={style.main}>
       <SettingContainer sendSettingAu={sendSettingAu}>
-        {data.list.map((el) => (
-          <CardSetting el={el} typeStg={type} isAuth={isAuth} />
+        {data.list.map((el, i) => (
+          <CardSetting key={i} el={el} typeStg={type} isAuth={isAuth} />
         ))}
       </SettingContainer>
 

@@ -1,6 +1,7 @@
 import def from '../def/index';
 import listVlv from '../def/tuneup/fn';
 import setting from './card';
+import fnTransformGroup from './transform_group';
 
 /**
  * Конфиг grid сетки для таблиц настроек
@@ -94,7 +95,10 @@ function rack(
     sendSettingAu,
   );
 
-//   console.log(22, data);
+//   console.log(22, data.list);
+  // Обработка карточек настроек group, hide
+  data.list = fnTransformGroup(data.list);
+  console.log(33, data.list);
   // Окно подтверждения warn
   data.warn = {
     type: 'warn',

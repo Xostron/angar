@@ -1,7 +1,6 @@
 import defValue from './def_value';
 
-// Поля пользовательского ввода в карточке
-// Зависит от типа карточки:
+// Собираем данные для отображения и управления настройкой
 export default function fnValueOfCard(
   idB,
   typeStg,
@@ -28,6 +27,6 @@ export default function fnValueOfCard(
     ),
   );
 
-  //   console.log(55, r);
+    // console.log(55, r);
   return r;
 }

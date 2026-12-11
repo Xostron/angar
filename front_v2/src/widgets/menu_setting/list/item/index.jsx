@@ -1,14 +1,17 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import style from '../../style.module.css';
 
 //Элемент списка меню
 export default function Item({ data, index, cls }) {
   const { name, icon, path } = data;
-  //   const col = 6;
-  //   const r = 2 + ~~(index / col);
-  //   const c = 1 + (index % col);
+  const cur = useLocation().pathname;
+
+  let cl = [];
+  cls ? cl.push(cls) : cl.push(style.item);
+  path == cur ? cl.push(style.active) : null;
+  cl = cl.join(' ');
   return (
-    <Link to={path} className={cls ? cls : style.item}>
+    <Link to={path} className={cl}>
       <img className={style.img} src={icon} />
       {name}
     </Link>

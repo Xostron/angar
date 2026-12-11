@@ -1,4 +1,4 @@
-import fnValueOfCard from './list_value_card';
+import fnValueOfCard from './value_of_card';
 
 /**
  * Формирование списка карточек настроек
@@ -73,7 +73,8 @@ function fnCard(
   }
   // Группы
   if (mark._code.includes('group')) {
-    r.typecard = 'hide';
+    r.typecard = 'group';
+    r.groupId = r.order;
   }
 
   //   console.log(44, r);
@@ -93,7 +94,7 @@ function fnCard(
     sendSettingAu,
     getValueSetting,
   );
-  //   console.log(44, r);
+    // console.log(44, r);
   return r;
 }
 
