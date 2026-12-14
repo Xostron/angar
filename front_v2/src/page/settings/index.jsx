@@ -25,6 +25,9 @@ export default function SettingsPage() {
   const sendSettingAu = useOutputStore((s) => s.sendSettingAu);
   const hasChanged = useOutputStore((s) => s.hasChangedSettingAu);
   const getValueSetting = useInputStore((s) => s?.getValueSetting);
+  //   const hideCoef = useInputStore((s) => s.input?.coef?.[idB]);
+  const getHideValueSetting = useInputStore((s) => s.getHideValueSetting);
+  //   console.log(11, hideCoef);
   // skip - настройки которые необходимо скрыть|показать
   const getSkip = useOutputStore((s) => s?.getSkip);
   // Заводские настройки - Рама
@@ -78,6 +81,7 @@ export default function SettingsPage() {
   //  console.log(11, )
   const data = rack(
     o,
+    getHideValueSetting,
     getValueSetting,
     delRowSettingAu,
     setSettingAu,

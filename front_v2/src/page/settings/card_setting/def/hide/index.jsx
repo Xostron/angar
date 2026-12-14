@@ -2,7 +2,7 @@ import style from './style.module.css';
 import Usual from '../usual';
 
 export default function Hide({ el, typeStg, isAuth }) {
-  //   console.log(33, el);
+    // console.log(33, el);
   const { icon, name, list, typeCard, group } = el;
   return (
     <div className={style.container}>

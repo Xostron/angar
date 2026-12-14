@@ -66,6 +66,7 @@ function sty(data, sum) {
  */
 function rack(
   obj,
+  getHideValueSetting,
   getValueSetting,
   delRowSettingAu,
   setSettingAu,
@@ -89,15 +90,16 @@ function rack(
     typeStg,
     prd,
     fct?.list,
+    getHideValueSetting,
     getValueSetting,
     delRowSettingAu,
     setSettingAu,
     sendSettingAu,
   );
 
-    // console.log(22, data.list);
+  // console.log(22, data.list);
   // Обработка карточек настроек group, hide
-//   console.log(33, data.list);
+  //   console.log(33, data.list);
   data.list = fnTransformGroup(data.list);
   // Окно подтверждения warn
   data.warn = {

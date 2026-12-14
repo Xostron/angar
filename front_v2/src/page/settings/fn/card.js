@@ -18,6 +18,7 @@ export default function setting(
   typeStg,
   prd,
   fctList,
+  getHideValueSetting,
   getValueSetting,
   delRowSettingAu,
   setSettingAu,
@@ -36,6 +37,7 @@ export default function setting(
           setSettingAu,
           sendSettingAu,
           showHid,
+          getHideValueSetting,
           getValueSetting,
         ),
       );
@@ -51,6 +53,7 @@ function fnCard(
   setSettingAu,
   sendSettingAu,
   showHid,
+  getHideValueSetting,
   getValueSetting,
 ) {
   const r = {};
@@ -65,6 +68,11 @@ function fnCard(
   // активной является только одна зависимость
   if (mark._code.includes('text-collapse')) {
     r.typecard = 'hide';
+    r.hideValue = getHideValueSetting(
+      idB,
+      typeStg,
+      mark._code.split('_').at(-1),
+    );
   }
 
   // Настройки массив значений: таймеры запретов
@@ -77,7 +85,7 @@ function fnCard(
     r.groupId = r.order;
   }
 
-    // console.log(44, mark);
+  // console.log(44, mark);
   //   Список значений данной настройки:
   // usual - обычные: одно значение,
   // hide - зависимости: в строке имеют 2 и более зависымых значений
@@ -94,7 +102,7 @@ function fnCard(
     sendSettingAu,
     getValueSetting,
   );
-    // console.log(44, r);
+//   console.log(44, r);
   return r;
 }
 

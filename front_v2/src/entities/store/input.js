@@ -24,6 +24,10 @@ const useInputStore = create((set, get) => ({
     const signal = get()?.input?.[id];
     return signal;
   },
+  getHideValueSetting(idB, typeStg, markCode) {
+    const coef = get()?.input?.coef?.[idB]?.[typeStg]?.[markCode];
+    return coef;
+  },
   getValueSetting(code, build, type, prd, factory) {
     const stgV = get()?.input?.retain?.[build]?.setting?.[type];
     if (!code) return null;
