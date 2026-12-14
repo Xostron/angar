@@ -47,7 +47,7 @@ export default function SettingContainer({
   //   Все элементы
   const items = Children.toArray(children);
   //   Кол-во элементов на странице по-умолчанию
-  const perPage = 10;
+  const perPage = 7;
 //   console.log(123, children);
   //   Кол-во страниц
   const totalPage = Math.max(1, Math.ceil(items.length / perPage));

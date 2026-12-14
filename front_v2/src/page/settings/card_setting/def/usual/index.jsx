@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react';
-import Switch from '@src/shared/ui/button/switch';
 import InputNum from '@src/shared/ui/input';
+import Switch from '@src/shared/ui/button/switch';
+import Select from '@src/shared/ui/select';
 import usualStyle from './usual_style.module.css';
 import groupStyle from './group_style.module.css';
-import Select from '@src/shared/ui/select';
+import hideStyle from './hide_style.module.css';
 
 const style = {
   usual: usualStyle,
   group: groupStyle,
+  hide: hideStyle,
 };
 
 export default function Usual({ el, typeStg, isAuth, defCSS = 'usual' }) {
@@ -19,10 +21,11 @@ export default function Usual({ el, typeStg, isAuth, defCSS = 'usual' }) {
         {icon && <img width="32" height="32" src={icon} alt="" />}
         <span>{name}</span>
       </div>
-      <div className={style[defCSS].list}>
+      <div className={style[defCSS].list} data-size={list.length}>
         {!!list?.length &&
-          list.map((elVal) => (
+          list.map((elVal, i) => (
             <Field
+              key={i}
               el={elVal}
               typeStg={typeStg}
               isAuth={isAuth}
@@ -46,7 +49,7 @@ function Field({ el, typeStg, isAuth, length = '1', defCSS }) {
   switch (el.field) {
     case 'input':
       return (
-        <div className={style[defCSS].field}>
+        <div className={style[defCSS].field} data-size={length}>
           <span className={style[defCSS].factory}>
             {el.factory} {el?.unit ?? ''}
           </span>
@@ -71,7 +74,7 @@ function Field({ el, typeStg, isAuth, length = '1', defCSS }) {
       );
     case 'switch':
       return (
-        <div className={style[defCSS].field}>
+        <div className={style[defCSS].field} data-size={length}>
           <span className={style[defCSS].factory}>
             {el.factory ? 'Вкл' : 'Выкл'} {el?.unit ?? ''}
           </span>
@@ -88,7 +91,7 @@ function Field({ el, typeStg, isAuth, length = '1', defCSS }) {
     case 'choice':
       const v = el.list.find((item) => item.code == el.value);
       return (
-        <div className={style[defCSS].field}>
+        <div className={style[defCSS].field} data-size={length}>
           <span className={style[defCSS].factory}>
             {el.factory?.[0] ?? el.factory}
           </span>
@@ -103,7 +106,7 @@ function Field({ el, typeStg, isAuth, length = '1', defCSS }) {
       );
     default:
       return (
-        <div className={style[defCSS].field}>
+        <div className={style[defCSS].field} data-size={length}>
           <span className={style[defCSS].factory}>
             {el.factory} {el?.unit ?? ''}
           </span>

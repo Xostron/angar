@@ -23,7 +23,6 @@
   align-items: center;
   width: 100%;
   gap: 12px;
-  justify-content: space-between;
 
   color: var(--c-grey);
   font-weight: 600;

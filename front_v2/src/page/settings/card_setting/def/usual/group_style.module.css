@@ -23,15 +23,38 @@
 
 .list {
   display: flex;
-  gap: 16px;
+}
+
+.list[data-size='1'] {
+  gap: 0px;
+}
+
+.list[data-size='2'] {
+  gap: 48px;
+}
+
+.list[data-size='3'] {
+  gap: 32px;
 }
 
 /* Field */
 .field {
   display: flex;
   align-items: center;
-  width: calc(200px + 88px);
   justify-content: space-between;
+  gap: 16px;
+}
+
+.field[data-size='1'] {
+  width: calc(200px + 100px);
+}
+
+.field[data-size='2'] {
+  width: calc(160px + 100px);
+}
+
+.field[data-size='3'] {
+  width: calc(130px + 100px);
 }
 
 .factory {
@@ -39,7 +62,8 @@
   line-height: 28px;
   font-weight: 600;
   font-size: 20px;
-  min-width: 80px;
+  min-width: 100px;
+  text-align: end;
 }
 
 .inputStg {

@@ -69,10 +69,10 @@ size - кол-во инпутов в карточке */
   height: 56px;
 }
 .inputContainer[data-size='3'] {
-  width: 140px;
-  height: 140px;
+  width: 120px;
+  height: 56px;
 }
 .inputContainer[data-size='4'] {
   width: 100px;
-  height: 100px;
+  height: 56px;
 }
