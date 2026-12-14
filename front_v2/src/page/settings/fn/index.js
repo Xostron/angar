@@ -95,10 +95,10 @@ function rack(
     sendSettingAu,
   );
 
-//   console.log(22, data.list);
+    // console.log(22, data.list);
   // Обработка карточек настроек group, hide
-  data.list = fnTransformGroup(data.list);
 //   console.log(33, data.list);
+  data.list = fnTransformGroup(data.list);
   // Окно подтверждения warn
   data.warn = {
     type: 'warn',

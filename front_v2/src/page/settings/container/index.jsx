@@ -30,15 +30,25 @@ const dictSize = {
   },
 };
 
-export default function SettingContainer({ children, stl, sendSettingAu }) {
+export default function SettingContainer({
+  children,
+  stl,
+  sendSettingAu,
+  typeStg,
+}) {
   const openModal = useModalStore((s) => s.open);
   const height = 835;
   //   Текущая страница
   const [page, setPage] = useState(0);
+  //   Сброс на 1 страницу при изменении типа настройки
+  useEffect(() => {
+    setPage(0);
+  }, [typeStg]);
   //   Все элементы
   const items = Children.toArray(children);
-  //   Кол-во элементов на странице
-  const perPage = 9;
+  //   Кол-во элементов на странице по-умолчанию
+  const perPage = 10;
+//   console.log(123, children);
   //   Кол-во страниц
   const totalPage = Math.max(1, Math.ceil(items.length / perPage));
   //   Элементы на текущей странице

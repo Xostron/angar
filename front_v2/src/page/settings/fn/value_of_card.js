@@ -13,20 +13,22 @@ export default function fnValueOfCard(
   getValueSetting,
 ) {
   if (!defValue?.[typecard]) return [];
-  const r = mark.list.map((ml) =>
-    defValue[typecard](
-      ml,
-      idB,
-      typeStg,
-      prd,
-      mark,
-      delRowSettingAu,
-      setSettingAu,
-      sendSettingAu,
-      getValueSetting,
-    ),
-  );
+  const r = mark.list
+    .filter((ml) => ml._code != 'undefined')
+    .map((ml) =>
+      defValue[typecard](
+        ml,
+        idB,
+        typeStg,
+        prd,
+        mark,
+        delRowSettingAu,
+        setSettingAu,
+        sendSettingAu,
+        getValueSetting,
+      ),
+    );
 
-    // console.log(55, r);
+  //   console.log(55, r);
   return r;
 }

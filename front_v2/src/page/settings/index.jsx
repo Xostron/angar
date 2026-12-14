@@ -91,7 +91,7 @@ export default function SettingsPage() {
   // const { st, stl, sth, stn } = sty(data, sumStg)
   return (
     <main className={style.main}>
-      <SettingContainer sendSettingAu={sendSettingAu}>
+      <SettingContainer sendSettingAu={sendSettingAu} typeStg={type}>
         {data.list.map((el, i) => (
           <CardSetting key={i} el={el} typeStg={type} isAuth={isAuth} />
         ))}

@@ -1,0 +1,49 @@
+.container {
+  display: flex;
+  background-color: var(--c-white);
+  padding: 0px 0px 0px 0px;
+  /* align-content: center; */
+  /* align-items: center; */
+  gap: 12px;
+  justify-content: space-between;
+  /* background-color: aquamarine; */
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 30%;
+  max-width: 50%;
+  color: var(--c-navy);
+  line-height: 28px;
+  font-weight: 600;
+  font-size: 20px;
+}
+
+.list {
+  display: flex;
+  gap: 16px;
+}
+
+/* Field */
+.field {
+  display: flex;
+  align-items: center;
+  width: calc(200px + 88px);
+  justify-content: space-between;
+}
+
+.factory {
+  color: var(--c-blue-darker);
+  line-height: 28px;
+  font-weight: 600;
+  font-size: 20px;
+  min-width: 80px;
+}
+
+.inputStg {
+  line-height: 24px !important;
+  font-weight: 500 !important;
+  font-size: 18px !important;
+}

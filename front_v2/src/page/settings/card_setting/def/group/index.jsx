@@ -6,24 +6,33 @@ import Select from '@src/shared/ui/select';
 import Usual from '../usual';
 
 export default function Group({ el, typeStg, isAuth }) {
-  // console.log(33, el);
+    // console.log(33, el);
   const { icon, name, list, typeCard, group } = el;
   return (
     <div className={style.container}>
-      <div className={style.name}>
-        {icon && <img width="32" height="32" src={icon} alt="" />}
-        <span>{name}</span>
+      <div className={style.header}>
+        <div className={style.name}>
+          {icon && <img width="32" height="32" src={icon} alt="" />}
+          <span>{name}</span>
+        </div>
+        <div className={style.list}>
+          {!!list?.length &&
+            list.map((elVal) => (
+              <Field el={elVal} typeStg={typeStg} isAuth={isAuth} />
+            ))}
+        </div>
       </div>
-      <div className={style.list}>
-        {!!list?.length &&
-          list.map((elVal) => (
-            <Field el={elVal} typeStg={typeStg} isAuth={isAuth} />
-          ))}
-      </div>
+
       <div className={style.group}>
         {!!group?.length &&
-          group.map((elG) => (
-            <Usual el={elG} typeStg={typeStg} isAuth={isAuth} />
+          group.map((elG, i) => (
+            <Usual
+              key={i}
+              el={elG}
+              typeStg={typeStg}
+              isAuth={isAuth}
+              defCSS="group"
+            />
           ))}
       </div>
     </div>

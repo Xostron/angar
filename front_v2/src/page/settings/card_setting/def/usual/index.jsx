@@ -1,19 +1,25 @@
 import { useState, useEffect } from 'react';
 import Switch from '@src/shared/ui/button/switch';
 import InputNum from '@src/shared/ui/input';
-import style from './style.module.css';
+import usualStyle from './usual_style.module.css';
+import groupStyle from './group_style.module.css';
 import Select from '@src/shared/ui/select';
 
-export default function Usual({ el, typeStg, isAuth }) {
+const style = {
+  usual: usualStyle,
+  group: groupStyle,
+};
+
+export default function Usual({ el, typeStg, isAuth, defCSS = 'usual' }) {
   //   console.log(33, el);
   const { icon, name, list, typeCard } = el;
   return (
-    <div className={style.container}>
-      <div className={style.name}>
+    <div className={style[defCSS].container}>
+      <div className={style[defCSS].name}>
         {icon && <img width="32" height="32" src={icon} alt="" />}
         <span>{name}</span>
       </div>
-      <div className={style.list}>
+      <div className={style[defCSS].list}>
         {!!list?.length &&
           list.map((elVal) => (
             <Field
@@ -21,6 +27,7 @@ export default function Usual({ el, typeStg, isAuth }) {
               typeStg={typeStg}
               isAuth={isAuth}
               length={list.length}
+              defCSS={defCSS}
             />
           ))}
       </div>
@@ -28,7 +35,7 @@ export default function Usual({ el, typeStg, isAuth }) {
   );
 }
 
-function Field({ el, typeStg, isAuth, length = '1' }) {
+function Field({ el, typeStg, isAuth, length = '1', defCSS }) {
   // Значение поля
   const [value, setValue] = useState(el?.value ?? el?.factory ?? '');
 
@@ -39,14 +46,14 @@ function Field({ el, typeStg, isAuth, length = '1' }) {
   switch (el.field) {
     case 'input':
       return (
-        <div className={style.field}>
-          <span className={style.factory}>
+        <div className={style[defCSS].field}>
+          <span className={style[defCSS].factory}>
             {el.factory} {el?.unit ?? ''}
           </span>
           <InputNum
             data_size={length}
             size="notused"
-            cls={style.inputStg}
+            cls={style[defCSS].inputStg}
             type={el.type}
             min={el.min}
             max={el.max}
@@ -64,8 +71,8 @@ function Field({ el, typeStg, isAuth, length = '1' }) {
       );
     case 'switch':
       return (
-        <div className={style.field}>
-          <span className={style.factory}>
+        <div className={style[defCSS].field}>
+          <span className={style[defCSS].factory}>
             {el.factory ? 'Вкл' : 'Выкл'} {el?.unit ?? ''}
           </span>
           <Switch
@@ -81,8 +88,10 @@ function Field({ el, typeStg, isAuth, length = '1' }) {
     case 'choice':
       const v = el.list.find((item) => item.code == el.value);
       return (
-        <div className={style.field}>
-          <span className={style.factory}>{el.factory?.[0] ?? el.factory}</span>
+        <div className={style[defCSS].field}>
+          <span className={style[defCSS].factory}>
+            {el.factory?.[0] ?? el.factory}
+          </span>
           <Select
             stl={{ width: '200px' }}
             value={v}
@@ -94,11 +103,11 @@ function Field({ el, typeStg, isAuth, length = '1' }) {
       );
     default:
       return (
-        <div className={style.field}>
-          <span className={style.factory}>
+        <div className={style[defCSS].field}>
+          <span className={style[defCSS].factory}>
             {el.factory} {el?.unit ?? ''}
           </span>
-          <span className={style.factory}>{el?.name ?? ''}</span>
+          <span className={style[defCSS].factory}>{el?.name ?? ''}</span>
         </div>
       );
   }

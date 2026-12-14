@@ -1,31 +1,44 @@
 .container {
   display: flex;
+  flex-direction: column;
   background-color: var(--c-white);
-  padding: 39px;
+  padding: 27px;
   padding-left: 32px;
   padding-right: 16px;
   border-radius: 12px;
   width: calc(50% - 12px);
+  row-gap: 24px;
   align-content: center;
   align-items: center;
   justify-content: space-between;
 }
 
+.header {
+  display: flex;
+  width: 100%;
+}
+
 .name {
   display: flex;
   align-items: center;
+  width: 100%;
   gap: 12px;
-  min-width: 30%;
-  max-width: 60%;
-  color: var(--c-navy);
-  line-height: 28px;
+  justify-content: space-between;
+
+  color: var(--c-grey);
   font-weight: 600;
   font-size: 20px;
+  line-height: 28px;
 }
 
 .list {
   display: flex;
   gap: 16px;
+  width: fit-content;
+  color: var(--c-grey);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 28px;
 }
 
 /* Field */
@@ -49,4 +62,11 @@
   line-height: 24px !important;
   font-weight: 500 !important;
   font-size: 18px !important;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  row-gap: 24px;
+  width: 100%;
 }
