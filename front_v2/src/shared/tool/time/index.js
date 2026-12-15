@@ -38,4 +38,17 @@ function fmtTime(s, type = 0) {
   else return `${hh}ч ${mm}м`;
 }
 
-export { runTime, fmtTime };
+/**
+ * Преобразование hh:mm (string) в миллисекунды
+ * @param {*} hm hh:mm (string), 01:42
+ */
+function ms(hm) {
+  if (!hm || typeof hm !== 'string') return null;
+  return hm.split(':').reduce((acc, val, i) => {
+    if (i === 0) acc = +val * 60 * 60 * 1000;
+    if (i === 1) acc += +val * 60 * 1000;
+    return acc;
+  }, 0);
+}
+
+export { runTime, fmtTime, ms };

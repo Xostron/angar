@@ -12,9 +12,9 @@ const style = {
   hide: hideStyle,
 };
 
-export default function Usual({ el, typeStg, isAuth, defCSS = 'usual' }) {
+export default function Usual({ el = {}, typeStg, isAuth, defCSS = 'usual' }) {
   //   console.log(33, el);
-  const { icon, name, list, typeCard } = el;
+  const { icon = '', name = '', list = [], typeCard = '' } = el ?? {};
   return (
     <div className={style[defCSS].container}>
       <div className={style[defCSS].name}>

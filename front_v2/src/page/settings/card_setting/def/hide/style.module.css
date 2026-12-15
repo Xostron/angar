@@ -43,6 +43,43 @@
   line-height: 28px;
 }
 
+.arrow {
+  transition: transform 0.3s ease;
+  transform: rotateZ(90deg);
+}
+
+.arrowOpen {
+  transform: rotateZ(-90deg);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  row-gap: 24px;
+  width: 100%;
+}
+
+.collapseWrapper {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: -24px; /* убираем лишний отступ от row-gap, когда блок закрыт */
+  transition:
+    grid-template-rows 0.3s ease,
+    margin-top 0.3s ease;
+}
+
+.collapseWrapper.open {
+  grid-template-rows: 1fr;
+  margin-top: 0;
+}
+
+.collapseInner {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  row-gap: 24px;
+}
+
 /* Field */
 .field {
   display: flex;

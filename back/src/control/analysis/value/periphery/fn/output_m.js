@@ -66,9 +66,12 @@ function pull(val, moduleId, r) {
 	// Модуль с ошибкой
 	if (val?.[moduleId]?.error) return null
 	// Сдвоенный модуль (DI/DO)
-	if (val?.[moduleId]?.output)
+	if (val?.[moduleId]?.output) {
+		if (!Array.isArray(val?.[moduleId]?.output)) return null
 		return (r[moduleId] = val?.[moduleId]?.output?.map((el) => (el === 0 ? 0 : 1)))
+	}
 	// Модуль DO|AO
+	if (!Array.isArray(val?.[moduleId])) return null
 	return (r[moduleId] = val?.[moduleId]?.map((el) => (el === 0 ? 0 : el)))
 }
 

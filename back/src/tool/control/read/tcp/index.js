@@ -39,8 +39,8 @@ function readTCP(host, port, opt) {
 			}
 			Promise.all(p)
 				.then(([r, w]) => {
-					if (opt?.name.includes('oni')) {
-						console.log(44, 'read = ', opt.name, opt?.wr?.start, opt?.wr?.on, r, w)
+					if (opt?.name.includes('ОВК')) {
+						console.log(44, 'read = ', opt.name, r, w)
 					}
 					r = convAO(opt, r)
 					r = conv32DO(opt, r)

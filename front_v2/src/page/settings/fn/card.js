@@ -44,6 +44,7 @@ export default function setting(
 }
 
 // Карточка настройки
+// typecard = usual, group, hide, more
 function fnCard(
   mark,
   idB,
@@ -66,7 +67,7 @@ function fnCard(
 
   // Настройки зависимости: состоит из 2 и более настроек,
   // активной является только одна зависимость
-  if (mark._code.includes('text-collapse')) {
+  if (mark._code.includes('collapse')) {
     r.typecard = 'hide';
     r.hideValue = getHideValueSetting(
       idB,

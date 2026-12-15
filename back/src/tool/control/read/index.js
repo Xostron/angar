@@ -3,6 +3,7 @@ const { timeout } = require('@tool/message/plc_module')
 const make = require('../make')
 const fnCacheDO = require('./fn/cache')
 const Aboc = require('@tool/abort_controller')
+
 /**
  * Чтение модулей
  * @param {*} arr Массив модулей
