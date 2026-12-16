@@ -12,12 +12,24 @@ const style = {
   hide: hideStyle,
 };
 
-export default function Usual({ el = {}, typeStg, isAuth, defCSS = 'usual' }) {
-  //   console.log(33, el);
-  const { icon = '', name = '', list = [], typeCard = '' } = el ?? {};
+export default function Usual({
+  el = {},
+  typeStg,
+  isAuth,
+  defCSS = 'usual',
+  maxLenName = 4,
+}) {
+  // console.log(33, el);
+  const { icon = '', name = '', list = [], typeсard = '' } = el ?? {};
+  //  Изменение ширины карточкаи в зависимости от:
+  // 1. Для любых карточке: Карточка не имеет изменяемы параметров настроек, просто текст
+  let width = !list?.length ? '100%' : '';
+  // 2. Для групповых карточек: Имя карточки содержит более 4 слов в названии (njkmrj)
+  if (defCSS == 'group')
+    width = name.split(' ').length > maxLenName ? '100%' : width;
   return (
-    <div className={style[defCSS].container}>
-      <div className={style[defCSS].name}>
+    <div className={style[defCSS].container} style={{ width }}>
+      <div className={style[defCSS].name} style={{ maxWidth: width }}>
         {icon && <img width="32" height="32" src={icon} alt="" />}
         <span>{name}</span>
       </div>

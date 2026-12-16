@@ -52,13 +52,6 @@
   transform: rotateZ(-90deg);
 }
 
-.group {
-  display: flex;
-  flex-direction: column;
-  row-gap: 24px;
-  width: 100%;
-}
-
 .collapseWrapper {
   display: grid;
   grid-template-rows: 0fr;
@@ -77,7 +70,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  row-gap: 24px;
+  row-gap: 16px;
 }
 
 /* Field */
@@ -106,6 +99,6 @@
 .group {
   display: flex;
   flex-direction: column;
-  row-gap: 24px;
+  row-gap: 16px;
   width: 100%;
 }

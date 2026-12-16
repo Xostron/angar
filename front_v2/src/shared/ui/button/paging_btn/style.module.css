@@ -13,18 +13,25 @@
     transform 0.3s ease;
 
   &.back {
-    color: var(--c-grey);
+    color: var(--c-blue-darker);
   }
   &.next {
     color: var(--c-blue-darker);
   }
 }
-.img_back {
+
+/* Серая SVG */
+/* .img_back {
   transform: rotate(180deg);
   filter: brightness(0) invert(59%) sepia(16%) saturate(464%) hue-rotate(173deg)
     brightness(91%) contrast(89%);
+} */
+
+.img_back {
+  transform: rotate(180deg);
 }
 
+.img_back,
 .img_next {
   filter: brightness(0) invert(67%) sepia(87%) saturate(1257%)
     hue-rotate(193deg) brightness(98%) contrast(93%);

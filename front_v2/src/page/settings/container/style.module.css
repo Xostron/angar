@@ -1,18 +1,21 @@
 .container {
+  position: relative;
   width: calc(100% - (206px * 2 + 8px));
   height: 100%;
   display: flex;
   flex-direction: column;
-  row-gap: 16px;
   color: var(--c-grey);
   justify-content: space-between;
 }
+
 /* Список настроек */
 .children {
   display: flex;
   flex-wrap: wrap;
-  max-height: calc(100% - 76px);
+  align-content: flex-start; /* чтобы карточки не растягивались по высоте на всю страницу */
   gap: 24px;
+  /*Высота из src\page\settings\container\index.jsx*/
+  height: var(--children-height);
 }
 
 /* Кнопки управления и Сохранения */
@@ -20,8 +23,21 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  height: 76px;
 }
 
 .buttons {
   display: flex;
+}
+
+/* Невидимый слой для замеров */
+.measureLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto !important;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: -1;
 }
