@@ -1,11 +1,13 @@
 import Group from './def/group';
 import Usual from './def/usual';
 import Hide from './def/hide';
+import More from './def/more';
 
 const defCard = {
   usual: Usual,
   group: Group,
   hide: Hide,
+  more: More,
 };
 
 /**
