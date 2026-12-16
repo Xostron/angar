@@ -29,11 +29,16 @@ export default function more(
       idx,
       arrV,
     });
+  //
+  const moreValue = { begin: [], end: [] };
+  pickMore(typeStg, ml, moreValue, value);
+
   const r = {
     _code,
-    value,
+    value: value instanceof Array ? value[0] : value,
     setValue,
     factory,
+    ...valMore(typeStg, value),
   };
 
   //   Выбор поля: ввод числа, время, логическое, выбор из списка, вывод текста
@@ -45,7 +50,7 @@ export default function more(
       r.step = 0.1;
       r.min = ml.min;
       r.max = ml.max;
-    //   r._acv = ml._acv ?? false;
+      //   r._acv = ml._acv ?? false;
       r.unit = ml.unit;
       break;
     //   Переключатель
@@ -65,9 +70,70 @@ export default function more(
       r.default = 'Выкл';
       break;
     // По-умолчанию текст
+    // Кнопка
+    case 'more':
+      const o = fnMore(
+        mark,
+        ml,
+        { build: idB, type: typeStg, _code },
+        moreValue,
+        delRowSettingAu,
+        setSettingAu,
+        sendSettingAu,
+      );
+      o.field = 'more';
+      return o;
     default:
       r.field = 'text';
       break;
   }
   return r;
+}
+
+// Только для "Таймер запрет", данные необходимые для сохранения на первой странице
+function valMore(code, value) {
+  if (code != 'idle' && code != 'idleCold') return {};
+  return { idx: 0, arrV: value };
+}
+
+// Только для "Таймер запрет", данные необходимые для сохранения на модалке
+function fnMore(
+  mark,
+  ml,
+  obj,
+  moreValue,
+  delRowSettingAu,
+  setSettingAu,
+  sendSettingAu,
+) {
+  const len = moreValue?.begin?.length ?? '';
+  const r = {
+    // Значение кнопки (имя)
+    name: `${ml._name}`,
+    value: len,
+    // Имя шапки
+    title: mark._name,
+    // Столбцы
+    column: ['Начало', 'Окончание', ''],
+    // Значения полей - массив
+    moreValue,
+    // Удалить строку
+    delRowSettingAu,
+    // Изменить значения настройки
+    setSettingAu,
+    // Записать изменения на сервере
+    sendSettingAu,
+    // Стандартный объект для изменения настройки
+    obj,
+    // Код строки настройки
+    markCode: mark._code,
+  };
+  // console.log(22, r)
+  return r;
+}
+
+// Только для "Таймер запрет", собираем значения поля begin, end
+function pickMore(code, ml, moreValue, value) {
+  if (!['idle', 'idleCold'].includes(code)) return;
+  moreValue[ml._code] = value;
 }

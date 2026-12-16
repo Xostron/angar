@@ -3,9 +3,11 @@ import InputNum from '@src/shared/ui/input';
 import Switch from '@src/shared/ui/button/switch';
 import Select from '@src/shared/ui/select';
 import style from './style.module.css';
+import Button from '@src/shared/ui/button/btn';
+import useModalStore from '@src/entities/store/modal';
 
 export default function More({ el = {}, typeStg, isAuth }) {
-//   console.log(33, el);
+  //   console.log(33, el);
   const { icon = '', name = '', list = [], typeсard = '' } = el ?? {};
 
   return (
@@ -32,14 +34,20 @@ export default function More({ el = {}, typeStg, isAuth }) {
 
 function Field({ el, typeStg, isAuth, length = '1' }) {
   // Значение поля
-  const [value, setValue] = useState(el?.value ?? el?.factory ?? '');
+  let v = el?.value ?? el?.factory ?? '';
+  if (el?.arrV?.length) v = el?.value?.[0] ?? el?.factory?.[0] ?? '';
+  const [value, setValue] = useState(v);
+  //   console.log(12, el._code, v, value);
+  // console.log(el)
+  const open = useModalStore((s) => s.open);
 
   useEffect(() => {
-    setValue(el?.value ?? el?.factory ?? '');
-  }, [typeStg, el?.value]);
-  //   console.log(11, el);
+    setValue(v);
+  }, [typeStg, v]);
+
   switch (el.field) {
     case 'input':
+      //   console.log(11, el);
       return (
         <div className={style.field} data-size={length}>
           <span className={style.factory}>
@@ -91,6 +99,35 @@ function Field({ el, typeStg, isAuth, length = '1' }) {
             setValue={(a) => el.setValue(a.code)}
             list={el.list}
             disabled={!isAuth}
+          />
+        </div>
+      );
+    case 'more':
+      //   console.log(11, el);
+      const icon =
+        value == 0 ? '/icon/indicator/plus.svg' : '/icon/indicator/next.svg';
+      const styl =
+        value == 0
+          ? {
+              backgroundColor: 'var(--c-blue-darker)',
+              color: 'var(--c-white)',
+            }
+          : {
+              backgroundColor: 'var(--c-blue-darker80)',
+              color: 'var(--c-blue-darker)',
+            };
+      const label = value == 0 ? '' : value;
+      return (
+        <div className={style.field} data-size={length}>
+          <Button
+            label={label}
+            onClick={() => {
+              open('settingIdle', { data: el });
+            }}
+            variant="sensor_more"
+            icon={icon}
+            styl={styl}
+            cls=""
           />
         </div>
       );

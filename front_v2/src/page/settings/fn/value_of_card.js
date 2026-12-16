@@ -29,6 +29,6 @@ export default function fnValueOfCard(
       ),
     );
 
-  //   console.log(55, r);
+    // console.log(55, r);
   return r;
 }
