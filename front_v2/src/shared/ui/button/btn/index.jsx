@@ -101,6 +101,11 @@ const dict = {
     width: '56px',
     height: '56px',
   },
+  idle_more: {
+    // padding: '16px',
+    width: '80px',
+    height: '56px',
+  },
 };
 
 const dictActive = {

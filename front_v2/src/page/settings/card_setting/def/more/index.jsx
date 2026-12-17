@@ -119,13 +119,13 @@ function Field({ el, typeStg, isAuth, length = '1' }) {
             };
       const label = value <= 1 ? '' : value;
       return (
-        <div className={style.field} data-size={length}>
+        <div className={style.field_more} data-size={length}>
           <Button
             label={label}
             onClick={() => {
               open('settingIdle', { data: el });
             }}
-            variant="sensor_more"
+            variant="idle_more"
             icon={icon}
             iconSize={iconSize}
             styl={styl}

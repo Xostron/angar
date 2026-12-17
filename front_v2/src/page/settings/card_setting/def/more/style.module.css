@@ -16,7 +16,8 @@
   align-items: center;
   gap: 12px;
   min-width: 30%;
-  max-width: 60%;
+  /* max-width: 60%; */
+  width: 100%;
   color: var(--c-navy);
   line-height: 28px;
   font-weight: 600;
@@ -45,6 +46,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+}
+.field_more{
 }
 
 .field[data-size='1'] {
