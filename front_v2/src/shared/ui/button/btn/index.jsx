@@ -13,6 +13,7 @@ function Button({
   variant = 'usual',
   loading,
   icon,
+  iconSize = 32,
   styl = {},
   cls = '',
 }) {
@@ -31,7 +32,7 @@ function Button({
       style={{ ...stl, ...styl }}
     >
       {label}
-      {icon && <img src={icon} />}
+      {icon && <img width={`${iconSize}`} src={icon} />}
     </button>
   );
 }
@@ -93,6 +94,11 @@ const dict = {
   sensor_more: {
     padding: '14px 16px',
     width: '100%',
+    height: '56px',
+  },
+  trash: {
+    padding: '16px',
+    width: '56px',
     height: '56px',
   },
 };

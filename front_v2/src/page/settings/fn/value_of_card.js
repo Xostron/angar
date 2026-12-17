@@ -13,6 +13,7 @@ export default function fnValueOfCard(
   getValueSetting,
 ) {
   if (!defValue?.[typecard]) return [];
+  const moreValue = { begin: [], end: [] };
   const r = mark.list
     .filter((ml) => ml._code != 'undefined')
     .map((ml) =>
@@ -26,9 +27,10 @@ export default function fnValueOfCard(
         setSettingAu,
         sendSettingAu,
         getValueSetting,
+        moreValue,
       ),
     );
 
-    // console.log(55, r);
+  // console.log(55, r);
   return r;
 }

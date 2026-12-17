@@ -8,6 +8,7 @@ export default function more(
   setSettingAu,
   sendSettingAu,
   getValueSetting,
+  moreValue
 ) {
   // Код значения настройки
   const _code = mark._code + '.' + ml._code;
@@ -30,17 +31,19 @@ export default function more(
       arrV,
     });
   //
-  const moreValue = { begin: [], end: [] };
+//   const moreValue = { begin: [], end: [] };
   pickMore(typeStg, ml, moreValue, value);
 
+  
   const r = {
-    _code,
-    value: value instanceof Array ? value[0] : value,
-    setValue,
-    factory,
-    ...valMore(typeStg, value),
-  };
-
+	  _code,
+	  value: value instanceof Array ? value[0] : value,
+	  setValue,
+	  factory,
+	  ...valMore(typeStg, value),
+	};
+	// if (_code=='cooling.end' ) console.log(11, r);
+	
   //   Выбор поля: ввод числа, время, логическое, выбор из списка, вывод текста
   switch (ml.type) {
     // Ввод числа
@@ -128,7 +131,7 @@ function fnMore(
     // Код строки настройки
     markCode: mark._code,
   };
-  // console.log(22, r)
+  //   console.log(22, r)
   return r;
 }
 

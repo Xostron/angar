@@ -24,9 +24,9 @@ export default function fnCell(
 			factory,
 		)
 		// ====================================
-		// if (_code == 'cooler.begin') console.log(22, value)
 
 		pickMore(code, ml, moreValue, value)
+		// if (_code == 'cooling.more') console.log(22, value, moreValue)
 
 		switch (ml.type) {
 			case 'number':
@@ -103,6 +103,7 @@ export default function fnCell(
 					sendSettingAu,
 				)
 				result.push({ field: 'more', ...o })
+				// console.log(o)
 				break
 			default:
 				break

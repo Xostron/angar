@@ -2,6 +2,23 @@ import { useRef, useState, useEffect } from 'react';
 import style from './style.module.css';
 import useEquipStore from '@src/entities/store/equipment';
 import Keyboard from '../keyboard';
+// Размеры полей ввода
+const dictSize = {
+  normal: {
+    width: '412px',
+    height: '52px',
+  },
+  sensor: {
+    width: '121px',
+    height: '36px',
+    padding: '4px',
+    justifyItems: 'center',
+  },
+  idle: {
+    width: '100%',
+    height: '56px',
+  },
+};
 
 function InputNum({
   id,
@@ -207,17 +224,3 @@ function InputNum({
 }
 
 export default InputNum;
-
-// Размеры полей ввода
-const dictSize = {
-  normal: {
-    width: '412px',
-    height: '52px',
-  },
-  sensor: {
-    width: '121px',
-    height: '36px',
-    padding: '4px',
-    justifyItems: 'center',
-  },
-};

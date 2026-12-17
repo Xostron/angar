@@ -105,9 +105,10 @@ function Field({ el, typeStg, isAuth, length = '1' }) {
     case 'more':
       //   console.log(11, el);
       const icon =
-        value == 0 ? '/icon/indicator/plus.svg' : '/icon/indicator/next.svg';
+        value <= 1 ? '/icon/indicator/plus.svg' : '/icon/indicator/next.svg';
+      const iconSize = value <= 1 ? 22 : 38;
       const styl =
-        value == 0
+        value <= 1
           ? {
               backgroundColor: 'var(--c-blue-darker)',
               color: 'var(--c-white)',
@@ -116,7 +117,7 @@ function Field({ el, typeStg, isAuth, length = '1' }) {
               backgroundColor: 'var(--c-blue-darker80)',
               color: 'var(--c-blue-darker)',
             };
-      const label = value == 0 ? '' : value;
+      const label = value <= 1 ? '' : value;
       return (
         <div className={style.field} data-size={length}>
           <Button
@@ -126,6 +127,7 @@ function Field({ el, typeStg, isAuth, length = '1' }) {
             }}
             variant="sensor_more"
             icon={icon}
+            iconSize={iconSize}
             styl={styl}
             cls=""
           />
