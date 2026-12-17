@@ -15,7 +15,7 @@ const _MIN_SP = 20
  */
 function relay(idB, idS, fan, obj, s, se, start, key) {
 	// Склад включен/выключен
-	const bStart = obj.retain[idB].start
+	const bStart = obj?.retain?.[idB]?.start
 	// Аккумулятор
 	const acc = getAcc(idS, key)
 	// Точка отсчета вкл/выкл ВНО
