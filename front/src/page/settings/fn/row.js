@@ -44,7 +44,6 @@ function row(mark, code, idB, stgV, delRowSettingAu, setSettingAu, sendSettingAu
 	// if (!!show && show.includes(mark?._code)) mark.list.forEach((el) => (el._acv = true))
 
 	result.push(cell)
-	// console.log(11, mark)
 	// Форматируем остальные ячейки
 	fnCell(code, result, mark, idB, delRowSettingAu, setSettingAu, sendSettingAu, stgV)
 	// console.log(result)

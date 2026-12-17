@@ -280,7 +280,6 @@ const useOutputStore = create((set, get) => ({
         settingAu.value[_code[0]][_code[1]][obj.idx] = obj.value;
       }
     }
-    console.log(123, settingAu);
     set({ settingAu });
   },
 

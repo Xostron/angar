@@ -243,7 +243,6 @@ const useOutputStore = create((set, get) => ({
 			settingAu.prdCode = get().prd?.code ?? obj?.prdCode
 		settingAu.value ??= {}
 		const _code = obj._code.split('.')
-		// console.log(11, obj)
 		if (obj?.idx === undefined) {
 			if (_code.length === 1) {
 				settingAu.value[obj._code] = obj.value
