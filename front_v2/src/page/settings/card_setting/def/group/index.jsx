@@ -3,7 +3,7 @@ import Usual from '../usual';
 const _MAX_LEN_NAME = 6;
 
 export default function Group({ el, typeStg, isAuth }) {
-  // console.log(33, el);
+//   console.log(33, el);
   const { icon, name, list, typeCard, group } = el;
   //  Изменение ширины карточкаи в зависимости от:
   // 1. Имя карточки содержит более 4 слов в названии
