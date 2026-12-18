@@ -17,20 +17,24 @@ export default function listVlv(
     r.order = i;
     r.typecard = 'group';
     r.groupId = i;
-    r.group ??= [];
+    r.group = [];
     // клапаны секции
     s.valve.forEach((vlv) => {
       // Поля строки
-      const valve = {};
-      valve.icon = `/icon/setting/${typeStg}/valve.svg`;
-      // Имя клапана
-      valve.name = vlv.type === 'in' ? 'Приточный клапан' : 'Выпускной клапан';
+      const el = { list: [] };
+      el.icon = `/icon/setting/${typeStg}/valve.svg`;
+      el.name = vlv.type === 'in' ? 'Приточный клапан' : 'Выпускной клапан';
+      const vl = {
       // Калибровка: Switch - обработчик
-      valve.setValue = (val) => onSwitch(vlv, val);
-    //   valve.value = tune?.[vlv._id]?._stage == null ? false : true;
+        field: 'valve',
+        setValue: (val) => onSwitch(vlv, val),
+        // value: (+retainTune?.[vlv._id] / 1000).toFixed(3) + ' сек.',
+        stage: tune?.[vlv._id]?._stage,
+        factory: (+retainTune?.[vlv._id] / 1000).toFixed(3) + ' сек.',
+      };
+      el.list.push(vl);
       // Статус калибровки
-      valve.value = (+retainTune?.[vlv._id] / 1000).toFixed(3) + ' сек.';
-      r.group.push(valve);
+      r.group.push(el);
     });
     result.push(r);
   });
