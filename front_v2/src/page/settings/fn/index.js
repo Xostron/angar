@@ -31,8 +31,7 @@ function rack(
   delRowSettingAu,
   setSettingAu,
   sendSettingAu,
-  sendTune,
-  onSwitch,
+  setTune,
 ) {
   const { idB, typeStg, bldType, prd, fct, retainTune, tune, equipSect } = obj;
 
@@ -40,12 +39,11 @@ function rack(
   // Настройка: Калибровка клапанов
   if (typeStg === 'tuneup' && bldType !== 'cold') {
     const d = {};
-    d.list = listVlv(equipSect, retainTune, tune, onSwitch, typeStg);
-    // d.warn = { ...d.warn, fnYes: sendTune };
-    // console.log(22, d);
+    d.list = listVlv(idB, equipSect, retainTune, tune, setTune, typeStg);
     return d;
   }
-  // Строки с настройками
+
+  // Для настройки typeStg собираем поля и значения
   data.list = setting(
     idB,
     typeStg,
@@ -58,58 +56,11 @@ function rack(
     sendSettingAu,
   );
 
-  // Обработка карточек настроек group, hide
+  // Конечная группировка настроек typeStg
+  // Формирование group, hide
   data.list = fnTransformGroup(data.list);
-    // console.log(33, data.list);
-  //   // Окно подтверждения warn
-  //   data.warn = {
-  //     type: 'warn',
-  //     title: `${fct?.name}`,
-  //     text: `Сохранить настройки?`,
-  //     fnYes: sendSettingAu,
-  //     code: typeStg,
-  //   };
+
   return data;
 }
 
 export { rack };
-
-// /**
-//  * Конфиг grid сетки для таблиц настроек
-//  * @param {*} data
-//  * @param {*} sum Количество настроек
-//  * @returns
-//  */
-// function sty(data, sum) {
-//   const col = data.head.length;
-//   const ll = data.list.length;
-
-//   // Страница
-//   const st = {
-//     gridTemplateColumns: `var(--fsz180) repeat(${col + 1}, 1fr)  var(--fsz300)`,
-//     gridTemplateRows: `auto repeat(2, auto) auto`,
-//   };
-
-//   // Таблица
-//   // const firstCell = `calc(100% - ${col} * var(--fsz180) - ${col} * var(--fsz10))`
-//   const stl = {
-//     gridArea: `2/2/2/${col + 3}`,
-//     gridTemplateColumns: `auto repeat(${col}, var(--fsz180))`,
-//     // gridTemplateRows: `repeat(${ll},var(--fsz65))`,
-//     gridTemplateRows: `repeat(${ll}, minmax(var(--fsz65), max-content))`,
-//   };
-
-//   // Заголовок
-//   const sth = {
-//     gridArea: `1/2/2/${col + 3}`,
-//     gridTemplateColumns: `auto repeat(${col}, var(--fsz180))`,
-//   };
-
-//   // Боковая панель навигации
-//   const stn = {
-//     gridArea: `2/${col + 3}/3/${col + 4}`,
-//     gridTemplateColumns: 'repeat(2, 1fr)',
-//     gridTemplateRows: `repeat(${~~(sum / 2 + 1)}, var(--fsz65))`,
-//   };
-//   return { st, stl, sth, stn };
-// }

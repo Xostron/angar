@@ -23,7 +23,6 @@ export default function setting(
   delRowSettingAu,
   setSettingAu,
   sendSettingAu,
-  showHid,
 ) {
   return !fctList?.length
     ? []
@@ -36,7 +35,6 @@ export default function setting(
           delRowSettingAu,
           setSettingAu,
           sendSettingAu,
-          showHid,
           getHideValueSetting,
           getValueSetting,
         ),
@@ -53,7 +51,6 @@ function fnCard(
   delRowSettingAu,
   setSettingAu,
   sendSettingAu,
-  showHid,
   getHideValueSetting,
   getValueSetting,
 ) {
@@ -103,7 +100,7 @@ function fnCard(
     sendSettingAu,
     getValueSetting,
   );
-//   console.log(44, r);
+  //   console.log(44, r);
   return r;
 }
 

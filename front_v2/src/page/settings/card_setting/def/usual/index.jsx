@@ -19,8 +19,8 @@ export default function Usual({
   defCSS = 'usual',
   maxLenName = 4,
 }) {
-  // console.log(33, el);
-  const { icon = '', name = '', list = [], typeсard = '' } = el ?? {};
+  //   console.log(33, el);
+  const { icon, name = '', list = [], typeсard = '' } = el ?? {};
   //  Изменение ширины карточкаи в зависимости от:
   // 1. Для любых карточке: Карточка не имеет изменяемы параметров настроек, просто текст
   let width = !list?.length ? '100%' : '';
@@ -112,6 +112,23 @@ function Field({ el, typeStg, isAuth, length = '1', defCSS }) {
             value={v}
             setValue={(a) => el.setValue(a.code)}
             list={el.list}
+            disabled={!isAuth}
+          />
+        </div>
+      );
+    case 'valve':
+      //   console.log(123, el);
+      return (
+        <div className={style[defCSS].field} data-size={length}>
+          <span className={style[defCSS].factory}>
+            {el.factory} {el?.unit ?? ''}
+          </span>
+          <Switch
+            value={false}
+            setValue={(e) => {
+              setValue((prev) => !prev);
+              el.setValue(!value);
+            }}
             disabled={!isAuth}
           />
         </div>

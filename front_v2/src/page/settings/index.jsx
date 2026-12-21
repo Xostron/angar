@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useMemo } from 'react';
 import { rack } from './fn';
 import useOutputStore from '@src/entities/store/output';
@@ -23,11 +23,8 @@ export default function SettingsPage() {
   const setSettingAu = useOutputStore((s) => s.setSettingAu);
   const delRowSettingAu = useOutputStore((s) => s.delRowSettingAu);
   const sendSettingAu = useOutputStore((s) => s.sendSettingAu);
-  const hasChanged = useOutputStore((s) => s.hasChangedSettingAu);
   const getValueSetting = useInputStore((s) => s?.getValueSetting);
-  //   const hideCoef = useInputStore((s) => s.input?.coef?.[idB]);
   const getHideValueSetting = useInputStore((s) => s.getHideValueSetting);
-  //   console.log(11, hideCoef);
   // skip - настройки которые необходимо скрыть|показать
   const getSkip = useOutputStore((s) => s?.getSkip);
   // Заводские настройки - Рама
@@ -39,7 +36,7 @@ export default function SettingsPage() {
   const prd = inputStore?.retain?.[idB]?.product?.code;
 
   // Рама склада
-  const bld = useMemo(() => getBld(idB), [getBld, idB]);
+  const bld = useMemo(() => getBld(idB), [getBld, idB, type]);
   //   hide - Настройки скрыть|показать
   const skip = useMemo(
     () => getSkip?.(idB, type, inputStore),
@@ -52,7 +49,6 @@ export default function SettingsPage() {
   );
 
   // Меню настроек
-  const kindList = bld?.kindList;
   const bldType = bld?.type;
   const equipSect = bld?.section;
 
@@ -86,16 +82,16 @@ export default function SettingsPage() {
     delRowSettingAu,
     setSettingAu,
     sendSettingAu,
-    sendTune,
-    onSwitch,
+    setTune,
   );
 
-  // ***************** Стили *****************
-  // const sumStg = kindList.length + def.length
-  // const { st, stl, sth, stn } = sty(data, sumStg)
   return (
     <main className={style.main}>
-      <SettingContainer sendSettingAu={sendSettingAu} typeStg={type}>
+      <SettingContainer
+        sendSettingAu={sendSettingAu}
+        sendTune={sendTune}
+        typeStg={type}
+      >
         {data.list.map((el, i) => (
           <CardSetting key={i} el={el} typeStg={type} isAuth={isAuth} />
         ))}
@@ -104,13 +100,4 @@ export default function SettingsPage() {
       <Menu type="nav" />
     </main>
   );
-
-  // Вкл/выкл калибровку клапанов - Обработчик Switch
-  function onSwitch(vlv, val) {
-    if (!val) {
-      setTune({ ...vlv, _stage: null });
-      return;
-    }
-    setTune({ ...vlv, _stage: 'begin', _build: build });
-  }
 }

@@ -10,6 +10,7 @@ import PageButton from '@src/shared/ui/button/paging_btn';
 import Button from '@src/shared/ui/button/btn';
 import style from './style.module.css';
 import useModalStore from '@src/entities/store/modal';
+import useAuthStore from '@src/entities/store/auth';
 
 // Высота области для карточек настроек
 const height = 735;
@@ -18,16 +19,19 @@ export default function SettingContainer({
   children,
   stl,
   sendSettingAu,
+  sendTune,
   typeStg,
 }) {
+  const isAuth = useAuthStore((s) => s.isAuth);
   const openModal = useModalStore((s) => s.open);
   const [page, setPage] = useState(0);
+
   // Массив координат каждого элемента: [{ top: 0, height: 120 }, ...]
   const [metrics, setMetrics] = useState([]);
-
   const measureRef = useRef(null);
   const items = Children.toArray(children);
 
+  //   При переключении между типами настроек - сброс страницы
   useEffect(() => {
     setPage(0);
   }, [typeStg]);
@@ -109,8 +113,10 @@ export default function SettingContainer({
   const safePage = Math.min(page, totalPage - 1);
   const currentItems = pages[safePage] ?? [];
 
+  //   Кнопка записать - подтверждение записи
   function open() {
-    openModal('ConfirmAction', { fnYes: sendSettingAu });
+    const fnYes = typeStg == 'tuneup' ? sendTune : sendSettingAu;
+    openModal('ConfirmAction', { fnYes });
   }
 
   return (
@@ -150,7 +156,7 @@ export default function SettingContainer({
             disabled={safePage >= totalPage - 1}
             onClick={() => setPage((p) => p + 1)}
           />
-          <Button label="Записать" disabled={false} onClick={open} />
+          <Button label="Записать" disabled={!isAuth} onClick={open} />
         </div>
       </div>
     </section>
