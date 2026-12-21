@@ -52,11 +52,12 @@ export default function Usual({
 
 function Field({ el, typeStg, isAuth, length = '1', defCSS }) {
   // Значение поля
-  const [value, setValue] = useState(el?.value ?? el?.factory ?? '');
+  const v = typeStg == 'tuneup' ? false : (el?.value ?? el?.factory ?? '');
+  const [value, setValue] = useState(v);
 
   useEffect(() => {
-    setValue(el?.value ?? el?.factory ?? '');
-  }, [typeStg, el?.value]);
+    setValue(v);
+  }, [typeStg, v]);
   //   console.log(11, el);
   switch (el.field) {
     case 'input':
@@ -124,7 +125,7 @@ function Field({ el, typeStg, isAuth, length = '1', defCSS }) {
             {el.factory} {el?.unit ?? ''}
           </span>
           <Switch
-            value={false}
+            value={value}
             setValue={(e) => {
               setValue((prev) => !prev);
               el.setValue(!value);
