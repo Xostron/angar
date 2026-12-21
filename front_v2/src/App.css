@@ -83,12 +83,12 @@ html::-webkit-scrollbar {
 
 html,
 body {
-  overflow-y: hidden;
+  /* overflow-y: hidden; */
   height: 100vh;
   width: 100vw;
+  min-width: 340px;
   -ms-overflow-style: none;
   scrollbar-width: none;
-  min-width: 340px;
   /* блокировка жестов (для современных браузеров): */
   overscroll-behavior: none;
   touch-action: pan-x pan-y; /* запрещает pinch-zoom */

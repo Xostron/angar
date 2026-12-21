@@ -31,7 +31,7 @@
 }
 
 /* Невидимый слой для замеров */
-.measureLayer {
+/* .measureLayer {
   position: absolute;
   top: 0;
   left: 0;
@@ -40,4 +40,23 @@
   visibility: hidden;
   pointer-events: none;
   z-index: -1;
+} */
+
+.measureClip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.measureLayer {
+  position: relative;
+  width: 100%;
+  height: auto !important;
+  visibility: hidden;
+  pointer-events: none;
 }

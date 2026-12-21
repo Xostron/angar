@@ -122,12 +122,14 @@ export default function SettingContainer({
   return (
     <section className={style.container} style={stl}>
       {/* Измерительный слой (невидимый): те же классы и ширина */}
-      <div
-        ref={measureRef}
-        className={`${style.children} ${style.measureLayer}`}
-        aria-hidden="true"
-      >
-        {items}
+      <div className={style.measureClip} aria-hidden="true">
+        <div
+          ref={measureRef}
+          className={`${style.children} ${style.measureLayer}`}
+          aria-hidden="true"
+        >
+          {items}
+        </div>
       </div>
 
       {/* Видимый блок настроек */}

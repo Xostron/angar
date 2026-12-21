@@ -42,7 +42,7 @@ function fnBCard(obj) {
 				hin: obj?.value?.total?.[bld._id]?.hin?.max ?? '--',
 				habsin: obj?.value?.humAbs?.in?.[bld._id],
 				co2: obj?.value?.total?.[bld._id]?.co2?.max ?? '--',
-				energyKwh: 50000,
+				energyKwh: 42,
 				// Статус оборудования
 				equipment: fnEquipment(bld, obj),
 			},
