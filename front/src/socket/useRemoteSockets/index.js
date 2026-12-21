@@ -70,9 +70,8 @@ export default function useRemoteSockets() {
 function createSocket(ip, deviceId, allowedBuildings) {
 	const store = useRemoteStore.getState();
 
-	store.setStatus(deviceId, null, 'Подключение...');
-
-	const s = io(`http://${ip}:4000`, config);
+	store.setStatus(deviceId, null, `Подключение... http://${ip}`);
+	const s = io(`http://${ip}`, config);
 
 	s.on('connect', () => {
 		useRemoteStore

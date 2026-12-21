@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { posNow } from '@store/time'
+import { pcNow } from '@store/time'
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000
 const DEFAULT_STEP = 10
@@ -22,8 +22,8 @@ const useHistoryStore = create((set, get) => ({
 	toggleCollapsed: () => set({ collapsed: !get().collapsed }),
 
 	setTs: (ts) => {
-		// Границы диапазона считаем по времени POS, а не клиента
-		const now = posNow()
+		// Границы диапазона считаем по времени PC, а не клиента
+		const now = pcNow()
 		const min = now - SEVEN_DAYS_MS
 		let v = ts instanceof Date ? ts.getTime() : Number(ts)
 		if (!Number.isFinite(v)) return

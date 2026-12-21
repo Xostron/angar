@@ -1,19 +1,36 @@
 import { useState, useEffect } from 'react'
 import Btn from '@cmp/fields/btn'
+import Input from '@cmp/fields/input'
+import Switch from '@cmp/fields/switch'
 import { get, post, del } from '@tool/api/service'
 import { notification } from '@cmp/notification'
-import { posDateTime, posZoneLabel } from '@tool/datetime'
+import { pcDateTime, pcZoneLabel } from '@tool/datetime'
 import useEquipStore from '@store/equipment'
-import {useTimeStore} from '@store/time'
+import { useTimeStore } from '@store/time'
+import useSocketStore from '@store/socket'
 
+// Режимы запуска PC (поле mode файла data/config.json)
+const MODES = [
+	{ code: 'PROD', name: 'PROD - продакшн' },
+	{ code: 'DEV', name: 'DEV - разработка' },
+	{ code: 'READ', name: 'READ - только чтение' },
+]
 
-export default function Equip() {
+export default function Config() {
 	const [file, setFile] = useState()
 	const apiInfo = useEquipStore((s) => s.apiInfo)
 	const timezone = useTimeStore((s) => s.timezone)
-	// Зона POS: имя зоны и смещение от UTC (приходит в раме c_equip)
-	const zone = posZoneLabel(apiInfo?.timezone ?? timezone, apiInfo?.offset)
+	// Соединение с сервером по socket.io: null - событий ещё не было,
+	// true - подключено, false - связь потеряна (хранится в @socket/useSocket)
+	const socketOn = useSocketStore((s) => s.on)
+	// Зона PC: имя зоны и смещение от UTC (приходит в раме c_equip)
+	const zone = pcZoneLabel(apiInfo?.timezone ?? timezone, apiInfo?.offset)
 	const [statInfo, setStatInfo] = useState()
+	// Настройки PC (data/config.json)
+	const [code, setCode] = useState('')
+	const [mode, setMode] = useState(MODES[0].code)
+	const [socket, setSocket] = useState(true)
+	const [configLoading, setConfigLoading] = useState(false)
 	useEffect(() => {
 		get('stat')
 			.then((o) => {
@@ -24,6 +41,47 @@ export default function Equip() {
 				notification.error(e.message)
 			})
 	}, [])
+	// Загрузка настроек PC
+	useEffect(() => {
+		fetchConfig()
+	}, [])
+
+	function fetchConfig() {
+		setConfigLoading(true)
+		get('config')
+			.then((o) => {
+				setCode(o?.code ?? '')
+				setMode(MODES.some((el) => el.code === o?.mode) ? o.mode : MODES[0].code)
+				setSocket(o?.socket ?? true)
+			})
+			.catch((e) => {
+				notification.error(e.message || 'Ошибка получения настроек PC', {
+					errorId: e.id,
+				})
+			})
+			.finally(() => setConfigLoading(false))
+	}
+
+	function onSaveConfig() {
+		if (!code) {
+			notification.warning('Укажите код склада')
+			return
+		}
+		setConfigLoading(true)
+		post('config', { code, mode, socket })
+			.then((o) => {
+				setCode(o?.config?.code ?? code)
+				setMode(o?.config?.mode ?? mode)
+				setSocket(o?.config?.socket ?? socket)
+				notification.success('Настройки PC сохранены')
+			})
+			.catch((e) => {
+				notification.error(e.message || 'Ошибка сохранения настроек PC', {
+					errorId: e.id,
+				})
+			})
+			.finally(() => setConfigLoading(false))
+	}
 	
 
 	// Стили для таблицы
@@ -54,25 +112,69 @@ export default function Equip() {
 		fontWeight: 'bold'
 	}
 
+	// Статус сокет-подключения в «Информации о сервере»
+	const socketOkStyle = { color: '#1a7f37', fontWeight: 'bold' }
+	const socketErrStyle = { color: '#c00', fontWeight: 'bold' }
+
 	return (
 		<>
-			<span style={titleStyles}>
-				Управление проектом и оборудованием:
-			</span>
+			<span style={titleStyles}>Настройка PC:</span>
+			<div className='page-service-row'>
+				<Input
+					value={code}
+					setValue={setCode}
+					auth={false}
+					keyboard='numeric'
+					placeholder='Код PC (например 2022-1)'
+				/>
+				<select
+					className='page-service-select'
+					value={mode}
+					onChange={(e) => setMode(e.target.value)}
+					disabled={configLoading}
+					title='Режим запуска PC'
+				>
+					{MODES.map((el) => (
+						<option key={el.code} value={el.code}>
+							{el.name}
+						</option>
+					))}
+				</select>
+				<span style={{ minWidth: '126px' }}>Сокет (socket.io):</span>
+				{/* <Switch value={socket} setValue={setSocket} title='Соединение по socket.io' /> */}
+
+				<label className='switch' style={{ minWidth: '90px' }}>
+					<input
+						type='checkbox'
+						checked={socket}
+						onChange={() => setSocket(!socket)}
+					/>
+					<span className='slider'>
+						<p>{socket ? 'Вкл' : 'Выкл'}</p>
+					</span>
+				</label>
+			</div>
 			<div className='page-service-row'>
 				<Btn
-					title='Обновить конфигурацию оборудования по сети'
-					onClick={() => onEquip()}
+					title={configLoading ? 'Загрузка...' : 'Сохранить'}
+					onClick={onSaveConfig}
 				/>
+				//<Btn title='Обновить настройки' onClick={fetchConfig} />
 			</div>
+			<hr />
+			<span style={titleStyles}>
+				Конфигурация оборудования:
+			</span>
 			<div className='page-service-row'>
 				<input
 					className='cell input auth-input'
 					type='file'
 					onChange={(e) => setFile(e.target.files[0])}
 				/>
-				<Btn title='Обновить конфигурацию из файла' onClick={() => onEquipFile(file)} />
+				<Btn title='Из файла' onClick={() => onEquipFile(file)} />
+				<Btn title='По сети' onClick={() => onEquip()} />
 			</div>
+			<hr/>
 			<span style={titleStyles}>
 				Управление настройками (Интернет-соединение):
 			</span>
@@ -80,9 +182,7 @@ export default function Equip() {
 				<Btn title='Сохранить на сервере' onClick={() => onSaveSettings()} />
 				<Btn title='Получить с сервера' onClick={() => onGetSettings()} />
 			</div>
-			<br />
 			<hr />
-			<br />
 			<span style={titleStyles}>
 				Информация о сервере:
 			</span>
@@ -101,38 +201,28 @@ export default function Equip() {
 						<td style={cellStyles}>{apiInfo?.ip || '--'}</td>
 					</tr>
 					<tr>
+						<td style={headerCellStyles}>ЦП</td>
+						<td style={cellStyles}>{apiInfo?.cpu || '--'}</td>
+					</tr>
+					<tr>
 						<td style={headerCellStyles}>API URI</td>
 						<td style={cellStyles}>{apiInfo?.apiUri || '--'}</td>
 					</tr>
 					<tr>
-						<td style={headerCellStyles}>Порт</td>
-						<td style={cellStyles}>{apiInfo?.port || '--'}</td>
-					</tr>
-					<tr>
-						<td style={headerCellStyles}>Период запроса рамы</td>
-						<td style={cellStyles}>{apiInfo?.period || '--'} c</td>
-					</tr>
-					<tr>
-						<td style={headerCellStyles}>Период обновления данных ЦС</td>
-						<td style={cellStyles}>{apiInfo?.periodState || '--'} c</td>
-					</tr><tr>
-						<td style={headerCellStyles}>Экранная клавиатура </td>
-						<td style={cellStyles}>
-					<label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
-						<input
-							type="checkbox"
-							checked={apiInfo?.keyboard || false}
-							onChange={(e) => onKeyboardToggle(e.target.checked)}
-							style={{
-								width: '40px',
-								height: '20px',
-								cursor: 'pointer',
-								accentColor: '#4CAF50'
-							}}
-						/>
-						<span style={{ marginLeft: '8px' }}>{apiInfo?.keyboard ? "Да" : "Нет"}</span>
-					</label>
-				</td>
+						<td style={headerCellStyles}>Сокет</td>
+						<td style={cellStyles} title='Соединение front и сервера Angar по socket.io'>
+							<span
+								style={
+									socketOn === null
+										? undefined
+										: socketOn
+											? socketOkStyle
+											: socketErrStyle
+								}
+							>
+								{socketOn === null ? '--' : socketOn ? 'Успешно' : 'Не успешно'}
+							</span>
+						</td>
 					</tr>
 					<tr>
 						<td style={headerCellStyles}>Батарея</td>
@@ -154,7 +244,7 @@ export default function Equip() {
 					<tr>
 						<td style={headerCellStyles}>Дата</td>
 						<td style={cellStyles}>
-							{apiInfo?.date ? posDateTime(apiInfo?.date) : '--'}
+							{apiInfo?.date ? pcDateTime(apiInfo?.date) : '--'}
 							{zone ? ` (${zone})` : ''}
 						</td>
 					</tr>
@@ -190,7 +280,7 @@ function onEquip() {
 	get('equipment')
 		.then((o) => {
 			if(o.result) {
-				notification.success('Конфигурация оборудования обновлена: ' + posDateTime(o.result))
+				notification.success('Конфигурация оборудования обновлена: ' + pcDateTime(o.result))
 			} else {
 				notification.success('Конфигурация оборудования обновлена: ' + JSON.stringify(o))
 			}
@@ -198,24 +288,6 @@ function onEquip() {
 		.catch((e) => {
 			notification.error(
 				e.message || 'Ошибка обновления конфигурации оборудования: ' + e.error || e.message,
-				{
-					errorId: e.id,
-				}
-			)
-		})
-}
-
-function onKeyboardToggle(value) {
-	post('keyboard', { value })
-		.then((o) => {
-			notification.success('Экранная клавиатура ' + (value ? 'включена' : 'отключена'))
-			setTimeout(() => {
-				window.location.reload();
-			}, 3000);
-		})
-		.catch((e) => {
-			notification.error(
-				e.message || 'Ошибка переключения клавиатуры: ' + e.error || e.message,
 				{
 					errorId: e.id,
 				}

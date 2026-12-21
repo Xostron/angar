@@ -42,7 +42,7 @@ export default function Wifi({data}) {
 	// Сканирование WiFi сетей
 	const scanWifiNetworks = () => {
 		setIsLoading(true)
-		get('wifi', data.req_ip).then((o) => {
+		get('wifi').then((o) => {
 			setAvailableNetworks(o?.result?.list || o?.result || [])
 			setRadio(o?.result?.radio)
 		}).catch((e) => {
@@ -54,7 +54,7 @@ export default function Wifi({data}) {
 	}
 
 	const disconnectWifi = () => {
-		post('disconnect_wifi', {}, data.req_ip)
+		post('disconnect_wifi', {})
 		.then((o) => {
 			notification.success('Успешно отключено от WiFi сети')
 			data?.resload?.()
@@ -68,7 +68,7 @@ export default function Wifi({data}) {
 
 	const switchWifi = () => {
 		const targetState = status ? 'off' : 'on'
-		post('switching', { type: 'wifi', state: targetState }, data.req_ip)
+		post('switching', { type: 'wifi', state: targetState })
 		.then((o) => {
 			notification.success(`WiFi ${targetState === 'on' ? 'включен' : 'выключен'}`)
 			data?.resload?.()
@@ -84,7 +84,7 @@ export default function Wifi({data}) {
 	const connectWifi = (doc) => {
 
 		setIsLoading(true)
-		post('wifi', doc, data.req_ip).then((o) => {
+		post('wifi', doc).then((o) => {
 			if (o.success !== false) {
 				notification.success('Успешно подключено к WiFi сети: ' + doc.ssid)
 				data?.resload?.()

@@ -41,6 +41,7 @@ export default function Group({ el, typeStg, isAuth }) {
 }
 
 function Field({ el, typeStg, isAuth, length = '1' }) {
+	
   return (
     <div className={style.field}>
       <span className={style.factory}>

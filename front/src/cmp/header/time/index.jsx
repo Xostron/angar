@@ -1,22 +1,22 @@
 import { useEffect, useReducer, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTimeStore } from '@store/time'
-import { posNow, posDate, posTime, posZoneLabel } from '@tool/datetime'
+import { pcNow, pcDate, pcTime, pcZoneLabel } from '@tool/datetime'
 import './style.css'
 const CLICK = 3
 const DELTA_MS = 1000
-// Текущее время POS (интерфейс может быть открыт не на POS — показываем время POS)
+// Текущее время PC (интерфейс может быть открыт не на PC — показываем время PC)
 export default function Time({}) {
 	const [data, setData] = useReducer(reducer, { count: 0 })
-	const [now, setNow] = useState(posNow)
+	const [now, setNow] = useState(pcNow)
 	const navigate = useNavigate()
-	// Время и зона POS приходят в раме c_equip (apiInfo) по сокету
+	// Время и зона PC приходят в раме c_equip (apiInfo) по сокету
 	const timezone = useTimeStore((s) => s.timezone)
 	const offset = useTimeStore((s) => s.offset)
-	const zone = posZoneLabel(timezone, offset)
+	const zone = pcZoneLabel(timezone, offset)
 
 	useEffect(() => {
-		const timer = setInterval(() => setNow(posNow()), 1000)
+		const timer = setInterval(() => setNow(pcNow()), 1000)
 		return () => clearInterval(timer)
 	}, [])
 
@@ -29,10 +29,10 @@ export default function Time({}) {
 		<div
 			className='time'
 			onClick={setData}
-			title={zone ? 'Время POS: ' + zone : 'Время POS'}
+			title={zone ? 'Время PC: ' + zone : 'Время PC'}
 		>
-			<span>{posTime(now)}</span>
-			<span>{posDate(now)}</span>
+			<span>{pcTime(now)}</span>
+			<span>{pcDate(now)}</span>
 		</div>
 	)
 }

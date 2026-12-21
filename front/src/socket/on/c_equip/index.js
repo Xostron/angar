@@ -10,7 +10,7 @@ import {useTimeStore} from '@store/time';
 export default function cEquip(add) {
 	useEffect(() => {
 		const a = (val) => {
-			// Время и зона POS приходят в раме (apiInfo) — отдельный запрос не нужен
+			// Время и зона PC приходят в раме (apiInfo) — отдельный запрос не нужен
 			useTimeStore.getState().init(val?.apiInfo);
 			if (useHistoryStore.getState().active) return;
 			console.log(99001, new Date().toLocaleString(), 'Клиент подключился к серверу, рама получена', val);

@@ -3,7 +3,6 @@ import useAuthStore from '@store/auth'
 import { validNumber, decimal } from '@tool/number'
 import Keyboard from '@cmp/keyboard'
 import '../style.css'
-import useEquipStore from '@store/equipment'
 import useWarn from '@store/warn'
 
 //Поле ввода
@@ -35,8 +34,6 @@ export default function Input({
 	const [showKeyboard, setShowKeyboard] = useState(false)
 	const inputRef = useRef(null)
 	const keyboardInstanceRef = useRef(null) // Ref для экземпляра клавиатуры
-	const apiInfo = useEquipStore((s) => s.apiInfo)
-	if (!apiInfo?.keyboard) keyboard = false
 	// Защита от сброса курсора в конец текста
 	useEffect(() => {
 		if (val !== value) {
@@ -173,7 +170,6 @@ export default function Input({
 		setVal(v)
 		setValue(v)
 	}
-	
 	function onBlur(e) {
 		let v = e.target.value
 		if (v < mini) {

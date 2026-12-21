@@ -1,14 +1,14 @@
-import Equip from './equip'
+import Config from './config'
 import Network from './network'
 import Soft from './soft'
-import Pos from './pos'
+import Pc from './pc'
 import Ping from './ping'
 import journal from './journal'
 const def = {
 	1: Network,
-	2: Equip,
+	2: Config,
 	3: Soft,
-	4: Pos,
+	4: Pc,
 	ping: Ping,
 	journal
 }

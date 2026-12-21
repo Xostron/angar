@@ -24,13 +24,13 @@ const lists = [
 	{
 		path: '../service/2',
 		icon: '/img/service/project-configuration.svg',
-		name: '3. Конфигурация',
+		name: '3. Настройка PC',
 	},
 	
 	{
 		path: '../service/4',
 		icon: '/img/service/laptop.svg',
-		name: 'Управление POS',
+		name: 'Управление PC',
 	},
 	{
 		path: '../service/ping',

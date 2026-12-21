@@ -3,14 +3,14 @@ import Btn from '@cmp/fields/btn'
 import useWarn from '@store/warn'
 import useEquipStore from '@store/equipment'
 import { useTimeStore } from '@store/time'
-import { posZoneLabel } from '@tool/datetime'
+import { pcZoneLabel } from '@tool/datetime'
 import { get, post } from '@tool/api/service'
 import { notification } from '@cmp/notification'
 
-export default function Pos() {
+export default function Pc() {
 	const warn = useWarn((s) => s.warn)
 	const clear = useWarn((s) => s.clear)
-	// Зона POS: из рамы оборудования (apiInfo), до первой рамы — из стора времени
+	// Зона PC: из рамы оборудования (apiInfo), до первой рамы — из стора времени
 	const apiInfo = useEquipStore((s) => s.apiInfo)
 	const storeZone = useTimeStore((s) => s.timezone)
 	const current = apiInfo?.timezone || storeZone || ''
@@ -30,7 +30,7 @@ export default function Pos() {
 		return [...groups.entries()]
 	}, [zones])
 
-	// Список доступных поясов + текущий пояс POS
+	// Список доступных поясов + текущий пояс PC
 	function fetchZones() {
 		setZoneLoading(true)
 		get('timezone')
@@ -49,7 +49,7 @@ export default function Pos() {
 			.finally(() => setZoneLoading(false))
 	}
 
-	// Установка выбранного пояса на POS
+	// Установка выбранного пояса на PC
 	function onSetZone() {
 		if (!zone) {
 			notification.warning('Выберите часовой пояс')
@@ -64,7 +64,7 @@ export default function Pos() {
 			.then((o) => {
 				const tz = o?.zone || zone
 				const offset = typeof o?.offset === 'number' ? o.offset : undefined
-				// Не ждём следующую раму оборудования — сразу обновляем зону POS в сторах
+				// Не ждём следующую раму оборудования — сразу обновляем зону PC в сторах
 				useEquipStore.setState((s) => ({
 					apiInfo:
 						offset === undefined
@@ -75,7 +75,7 @@ export default function Pos() {
 					offset === undefined ? { timezone: tz } : { timezone: tz, offset },
 				)
 				notification.success(
-					`Часовой пояс установлен: ${posZoneLabel(tz, offset ?? apiInfo?.offset)}`,
+					`Часовой пояс установлен: ${pcZoneLabel(tz, offset ?? apiInfo?.offset)}`,
 				)
 			})
 			.catch((e) => {
@@ -105,7 +105,7 @@ export default function Pos() {
 				<Btn title='Синхронизировать дату и время (Интернет!)' onClick={() => syncTime()} />
 			</div>
 			<span style={titleStyle}>
-				Часовой пояс: <span style={zoneInfoStyle}>{current ? posZoneLabel(current, apiInfo?.offset) : '—'}</span>
+				Часовой пояс: <span style={zoneInfoStyle}>{current ? pcZoneLabel(current, apiInfo?.offset) : '—'}</span>
 			</span>
 			<div className='page-service-row'>
 				<select
@@ -125,8 +125,6 @@ export default function Pos() {
 						</optgroup>
 					))}
 				</select>
-			</div>
-			<div className='page-service-row'>
 				<Btn title='Установить часовой пояс' onClick={onSetZone} />
 				<Btn
 					title={zoneLoading ? 'Загрузка...' : 'Обновить список'}

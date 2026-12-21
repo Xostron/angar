@@ -1,6 +1,7 @@
 import Btn from '@cmp/fields/btn'
 import { get } from '@tool/api/service'
 import { notification } from '@cmp/notification'
+import Terminal from './terminal'
 
 export default function Soft() {
 	return (
@@ -8,16 +9,10 @@ export default function Soft() {
 			<div className='page-service-row'>Первоначальная настройка. Обновить - Пересобрать - Сохранить (! Не забудь настроить сначала ip) </div>
 			<div className='page-service-row'>
 				<Btn title='Обновить ПО' onClick={() => onUptSoft()} />
-				{/* <Btn title='2. npm install && build' onClick={() => onNpm()} /> */}
-				{/* <Btn title='3. pm2 save (Сохранить)' onClick={() => onPm2('save')} /> */}
+				<Btn title='Перезапуск PM2' onClick={() => onPm2('restart')} />
+				<Btn title='Очистка логов PM2' onClick={() => onPm2('flush')} />
 			</div>
-			<div className='page-service-row'>Дополнительное управление PM2 (Внутренний сервер).</div>
-			<div className='page-service-row'>
-				{/* <Btn title='Запуск' onClick={() => onPm2('start')} /> */}
-				{/* <Btn title='Остновка' onClick={() => onPm2('stop')} /> */}
-				<Btn title='Перезапуск' onClick={() => onPm2('restart')} />
-				<Btn title='Очистка логов' onClick={() => onPm2('flush')} />
-			</div>
+			<Terminal />
 		</>
 	)
 }

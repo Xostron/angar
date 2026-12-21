@@ -4,9 +4,7 @@ import Header from '@src/cmp/header'
 import def from './def'
 import './style.css'
 import Nav from './nav'
-import RadioIp from './radio_ip'
 import useServiceStore from '@store/service'
-import { uri } from '@store/uri'
 
 function Service({ header = false }) {
 	const { type } = useParams()
@@ -14,7 +12,7 @@ function Service({ header = false }) {
 	const Content = def[type]
 
 	useEffect(() => {
-		fetchNetInfo(uri)
+		fetchNetInfo()
 	}, [])
 
 	return (
@@ -22,7 +20,6 @@ function Service({ header = false }) {
 			{header && <Header />}
 			<main className='page-service-main'>
 				<section className='page-service'>
-					{type !== 'journal' && <RadioIp />}
 					{Content ? (
 						<Content />
 					) : (

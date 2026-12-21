@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { notification } from '@cmp/notification'
 import { getSensorChart } from '@tool/api/report'
 import {useTimeStore} from '@store/time'
-import { posNow, posDayStart, posDateTime, posShiftMs } from '@tool/datetime'
+import { pcNow, pcDayStart, pcDateTime, pcShiftMs } from '@tool/datetime'
 import EChart from './echart'
 
 const COLORS = [
@@ -32,7 +32,7 @@ export default function SensorChart({ bldId, type, days = 7, tick }) {
 			.finally(() => setLoading(false))
 	}, [bldId, type, days, tick])
 
-	// Зона POS (после синхронизации времени) — перестраиваем график
+	// Зона PC (после синхронизации времени) — перестраиваем график
 	const offset = useTimeStore((s) => s.offset)
 	const option = useMemo(() => buildSensorOption(data, days, type), [data, days, type, offset])
 
@@ -60,23 +60,23 @@ function buildSensorOption(series, days, type) {
 		}
 	}
 
-	// Окно и подписи — по времени POS (клиент может быть не на POS)
-	const now = posNow()
-	const start = posDayStart(now, days - 1)
-	const shift = posShiftMs()
-	const pos = shift !== null
-	// Метки сдвигаем в «настенное» время POS, ось считаем по UTC (useUTC)
+	// Окно и подписи — по времени PC (клиент может быть не на PC)
+	const now = pcNow()
+	const start = pcDayStart(now, days - 1)
+	const shift = pcShiftMs()
+	const hasZone = shift !== null
+	// Метки сдвигаем в «настенное» время PC, ось считаем по UTC (useUTC)
 	const conv = (v) => v + (shift ?? 0)
-	// Метка тултипа: значение на графике -> время POS
-	const tsFmt = (v) => posDateTime(v - (shift ?? 0))
+	// Метка тултипа: значение на графике -> время PC
+	const tsFmt = (v) => pcDateTime(v - (shift ?? 0))
 	// Точки: [ts, value] -> [сдвинутая ts, value]
 	const convPoints = (list) => list.map((v) => [conv(v[0]), ...v.slice(1)])
 
 	const unit = type === 'tprd' ? '°C' : '%'
 
 	return {
-		// Ось времени рисуем по UTC со сдвинутыми метками = время POS
-		useUTC: pos,
+		// Ось времени рисуем по UTC со сдвинутыми метками = время PC
+		useUTC: hasZone,
 
 		grid: { left: 60, right: 20, top: 40, bottom: 80 },
 

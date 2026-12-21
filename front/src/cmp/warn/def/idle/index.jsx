@@ -11,6 +11,7 @@ import Field from './field'
 //Управление вентилятором
 export default function Entry({ data = {}, entryCode }) {
 	const { title, obj, moreValue, setSettingAu, sendSettingAu, fnNo, fnYes, markCode } = data
+
 	const clear = useWarn((s) => s.clear)
 
 	return (

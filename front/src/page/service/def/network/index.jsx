@@ -1,6 +1,4 @@
-import { useState } from 'react'
 import Btn from '@cmp/fields/btn'
-import Input from '@cmp/fields/input'
 import useWarn from '@store/warn'
 import useServiceStore from '@store/service'
 import Accordion from '@cmp/accordion'
@@ -9,24 +7,20 @@ import { notification } from '@cmp/notification'
 import axios from 'axios'
 
 export default function Network() {
-	const req_ip = useServiceStore((s) => s.req_ip)
 	const info = useServiceStore((s) => s.info)
 	const ttyS = useServiceStore((s) => s.ttyS)
 	const fetchNetInfo = useServiceStore((s) => s.fetchNetInfo)
-	const [ip, setIp] = useState()
 	const warn = useWarn((s) => s.warn)
 
 	return (
 		<>
 			
-			<span style={{ fontSize: '20px', fontWeight: 'bold' }}>
-				Настройка IP-адреса для проекта:
-			</span>
+			<span style={{ fontSize: '20px', fontWeight: 'bold' }}>Настройка сети:</span>
 			<div className='page-service-row'>
-				<Input value={ip} setValue={setIp} auth={false} placeholder='192.168.1.100' keyboard="numeric" />
-				<Btn title='Установить IP вручную' onClick={() => set_ip(ip)} />
 				<div className='page-service-row'>
 					<Btn title='Обновить список' onClick={() => fetchNetInfo()} />
+						<Btn title='Перезагрузка сети' onClick={() => onReloadNet()} />
+				<Btn title='Проверка связи' onClick={()=>checkInternet()} />
 				</div>
 			</div>
 			<Accordion
@@ -48,14 +42,44 @@ export default function Network() {
 								<span style={{ width: '100px' }}>{el.interface} [{el.state}]</span>
 								<span style={{ width: '160px' }}>mac: {el.mac || '--'}</span>
 								<span style={{ width: '160px' }}>ip: {el.ip || '--'}</span>
-								{el.ip ? (
+								{/* {el.ip ? (
 									<Btn
 										title={'Установить ' + el.ip}
 										onClick={() => set_ip(el.ip)}
 									/>
 								) : (
 									<span style={{ width: '310px' }}></span>
-								)}
+								)} */}
+								{ el.interface.startsWith('enp') ? (
+									<Btn
+										title='Настроить'
+										onClick={() =>
+											warn(
+												{
+													cls: 'network-modal',
+													info,
+													resload: () => fetchNetInfo(),
+												},
+												'ethernet'
+											)
+										}
+									/>
+								): el.interface.startsWith('wl') ? (
+									<Btn
+										title='Настроить'
+										onClick={() =>
+											warn(
+												{
+													cls: 'network-modal wifi-modal',
+													info,
+													resload: () => fetchNetInfo(),
+												},
+												'wifi'
+											)
+										}
+									/>
+								):(<span style={{ width: '310px' }}></span>)}
+
 							</div>
 						)
 					})
@@ -66,44 +90,10 @@ export default function Network() {
 				)}
 			</Accordion>
 
-			<span style={{ fontSize: '20px', fontWeight: 'bold' }}>Настройка сети:</span>
-			<div className='page-service-row'>
-				<Btn
-					title='Ethernet'
-					onClick={() =>
-						warn(
-							{
-								cls: 'network-modal',
-								req_ip,
-								info,
-								resload: () => fetchNetInfo(),
-							},
-							'ethernet'
-						)
-					}
-				/>
-				<Btn
-					title='WiFi'
-					onClick={() =>
-						warn(
-							{
-								cls: 'network-modal wifi-modal',
-								req_ip,
-								info,
-								resload: () => fetchNetInfo(),
-							},
-							'wifi'
-						)
-					}
-				/>
-				<Btn title='Перезагрузка сети' onClick={() => onReloadNet()} />
-				<Btn title='Проверка связи' onClick={()=>checkInternet()} />
-			</div>
-
 			<span style={{ fontSize: '20px', fontWeight: 'bold' }}>COM/USB</span>
 			<Accordion
 				title={`Устройства последовательных портов (${ttyS?.length || 0})`}
-				defaultOpen={false}
+				defaultOpen={true}
 			>
 				{ttyS && !ttyS.error ? (
 					ttyS.map((el, i) => {

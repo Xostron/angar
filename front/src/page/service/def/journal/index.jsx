@@ -5,7 +5,7 @@ import Btn from '@cmp/fields/btn'
 import { notification } from '@cmp/notification'
 import { clearHistory } from '@tool/api/history'
 import { getActivity } from '@tool/api/activity'
-import { posNow, posDayStr, posFromInput, posDateTime } from '@tool/datetime'
+import { pcNow, pcDayStr, pcFromInput, pcDateTime } from '@tool/datetime'
 import useEquipStore from '@store/equipment'
 import {useTimeStore} from '@store/time'
 import '@cmp/fields/style.css'
@@ -16,9 +16,9 @@ import '@cmp/fields/style.css'
 
 const LIMIT = 15
 
-// Сегодняшняя дата по времени POS
+// Сегодняшняя дата по времени PC
 function todayStr() {
-	return posDayStr(posNow())
+	return pcDayStr(pcNow())
 }
 
 function getInfo(equip, secList) {
@@ -92,9 +92,9 @@ export default function Journal() {
 		const t = to ?? dateToRef.current
 		const b = bld ?? filterBldRef.current
 		const s = sec ?? filterSecRef.current
-		// Границы суток — по времени POS (клиент может быть не на POS)
-		const fromMs = f ? posFromInput(f + 'T00:00') : null
-		const toMs = t ? posFromInput(t + 'T23:59:59.999') : null
+		// Границы суток — по времени PC (клиент может быть не на PC)
+		const fromMs = f ? pcFromInput(f + 'T00:00') : null
+		const toMs = t ? pcFromInput(t + 'T23:59:59.999') : null
 		const isoFrom = fromMs === null ? undefined : new Date(fromMs).toISOString()
 		const isoTo = toMs === null ? undefined : new Date(toMs).toISOString()
 
@@ -111,7 +111,7 @@ export default function Journal() {
 
 	useEffect(() => { fetchData(1) }, [fetchData])
 
-	// Зона POS может стать известна после первой отрисовки — уточняем даты фильтра
+	// Зона PC может стать известна после первой отрисовки — уточняем даты фильтра
 	useEffect(() => {
 		if (offset === null) return
 		const today = todayStr()
@@ -292,10 +292,10 @@ export default function Journal() {
 	)
 }
 
-// Дата и время записи — в зоне POS
+// Дата и время записи — в зоне PC
 function formatDate(ts) {
 	if (!ts) return '—'
-	return posDateTime(ts)
+	return pcDateTime(ts)
 }
 
 function formatValue(val) {

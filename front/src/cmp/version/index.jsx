@@ -21,7 +21,7 @@ function Version() {
 
 	// Запрос у ангар-сервера mac ethernet
 	useEffect(() => {
-		get('net_info', uri)
+		get('net_info')
 			.then((o) => {
 				setInfo(o.net)
 			})

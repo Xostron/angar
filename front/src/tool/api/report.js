@@ -1,5 +1,4 @@
-import api from './config'
-import { uri } from '@store/uri'
+import api from './config';
 
 /**
  * Получить данные для 4 графиков отчёта
@@ -11,10 +10,9 @@ export function getCharts(bldId, days = 7) {
 	return api({
 		method: 'GET',
 		url: 'web/report/charts',
-		baseURL: `http://${uri}:4000/api/`,
 		params: { bldId, days },
 		timeout: 30000,
-	}).then((r) => r.data)
+	}).then((r) => r.data);
 }
 
 /**
@@ -28,8 +26,7 @@ export function getSensorChart(bldId, type, days = 7) {
 	return api({
 		method: 'GET',
 		url: 'web/report/sensors',
-		baseURL: `http://${uri}:4000/api/`,
 		params: { bldId, type, days },
 		timeout: 30000,
-	}).then((r) => r.data)
+	}).then((r) => r.data);
 }

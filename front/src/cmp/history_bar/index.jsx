@@ -4,14 +4,14 @@ import useEquipStore from '@store/equipment'
 import useInputStore from '@store/input'
 import { getHistory } from '@tool/api/history'
 import {
-	posNow,
-	posDate,
-	posTime,
-	posDateTime,
-	posParts,
-	posHourStart,
-	posInput,
-	posFromInput,
+	pcNow,
+	pcDate,
+	pcTime,
+	pcDateTime,
+	pcParts,
+	pcHourStart,
+	pcInput,
+	pcFromInput,
 	pad2,
 } from '@tool/datetime'
 import './style.css'
@@ -19,9 +19,9 @@ import './style.css'
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000
 const HOUR_MS = 60 * 60 * 1000
 
-// Отметка времени в зоне POS
+// Отметка времени в зоне PC
 function fmtTs(val) {
-	return val ? posDateTime(val) : 'нет данных'
+	return val ? pcDateTime(val) : 'нет данных'
 }
 
 export default function HistoryBar() {
@@ -32,10 +32,10 @@ export default function HistoryBar() {
 	// Выбор даты и времени для быстрого перехода
 	const [picker, setPicker] = useState({ open: false, value: '' })
 
-	// При включении режима просмотра держим позицию внутри окна «последние 7 дней» (по времени POS)
+	// При включении режима просмотра держим позицию внутри окна «последние 7 дней» (по времени PC)
 	useEffect(() => {
 		if (!active) return
-		const now = posNow()
+		const now = pcNow()
 		const t = useHistoryStore.getState().ts.getTime()
 		if (t < now - SEVEN_DAYS_MS || t > now) setTs(new Date(now))
 	}, [active, setTs])
@@ -83,8 +83,8 @@ export default function HistoryBar() {
 		intervalRef.current = setInterval(() => {
 			const { ts, step } = useHistoryStore.getState()
 			const next = new Date(ts.getTime() + step * 1000)
-			// Ограничение — по времени POS
-			const now = posNow()
+			// Ограничение — по времени PC
+			const now = pcNow()
 			if (next.getTime() >= now) {
 				useHistoryStore.getState().pause()
 				return
@@ -96,23 +96,23 @@ export default function HistoryBar() {
 
 	if (!active) return null
 
-	// Границы диапазона и подписи — по времени POS
-	const now = posNow()
+	// Границы диапазона и подписи — по времени PC
+	const now = pcNow()
 	const min = now - SEVEN_DAYS_MS
 	const ticks = buildTicks(min, now)
 
 	// Открыть выбор даты и времени для быстрого перехода
-	const openPicker = () => setPicker({ open: true, value: posInput(ts.getTime()) })
+	const openPicker = () => setPicker({ open: true, value: pcInput(ts.getTime()) })
 	const closePicker = () => setPicker({ open: false, value: '' })
-	// Перейти к выбранной дате и времени (значение трактуется как время POS)
+	// Перейти к выбранной дате и времени (значение трактуется как время PC)
 	const jumpTo = (value) => {
-		const t = posFromInput(value)
+		const t = pcFromInput(value)
 		if (t === null) return
 		setTs(new Date(t))
 		closePicker()
 	}
-	// Установить «сейчас» по времени POS
-	const setNowValue = () => setPicker({ open: true, value: posInput(posNow()) })
+	// Установить «сейчас» по времени PC
+	const setNowValue = () => setPicker({ open: true, value: pcInput(pcNow()) })
 
 	return (
 		<div className={`history-bar ${collapsed ? 'history-bar--collapsed' : ''}`}>
@@ -152,7 +152,7 @@ export default function HistoryBar() {
 							onClick={openPicker}
 							title='Переход к дате и времени'
 						>
-							{posDate(ts)} {posTime(ts)}
+							{pcDate(ts)} {pcTime(ts)}
 						</span>
 					</div>
 
@@ -186,13 +186,13 @@ export default function HistoryBar() {
 
 					{picker.open && (
 						<div className='history-bar__picker'>
-							<div className='history-bar__picker-title'>Переход к дате и времени (время POS)</div>
+							<div className='history-bar__picker-title'>Переход к дате и времени (время PC)</div>
 							<input
 								className='history-bar__picker-input'
 								type='datetime-local'
 								step='60'
-								min={posInput(min)}
-								max={posInput(now)}
+								min={pcInput(min)}
+								max={pcInput(now)}
 								value={picker.value}
 								onChange={(e) => setPicker({ open: true, value: e.target.value })}
 								onKeyDown={(e) => {
@@ -229,7 +229,7 @@ function DataTag({ name, ts }) {
 }
 
 /**
- * Деления шкалы по времени POS
+ * Деления шкалы по времени PC
  * @param {number} minMs Начало диапазона
  * @param {number} maxMs Конец диапазона
  */
@@ -237,11 +237,11 @@ function buildTicks(minMs, maxMs) {
 	const ticks = []
 	const range = maxMs - minMs
 	if (range <= 0) return ticks
-	const start = posHourStart(minMs)
+	const start = pcHourStart(minMs)
 	if (start === null) return ticks
 
 	for (let t = start + HOUR_MS; t <= maxMs; t += HOUR_MS) {
-		const p = posParts(t)
+		const p = pcParts(t)
 		if (!p) continue
 		const pct = ((t - minMs) / range) * 100
 		const isDay = p.h === 0

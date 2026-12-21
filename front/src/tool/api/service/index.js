@@ -1,9 +1,4 @@
 import api from '../config';
-import useServiceStore from '@store/service';
-
-function getReqIp(ip) {
-	return ip || useServiceStore.getState().req_ip || '127.0.0.1';
-}
 
 // Функция для обработки и форматирования ошибок API
 function formatApiError(error, endpoint) {
@@ -11,10 +6,17 @@ function formatApiError(error, endpoint) {
 	const errorId =
 		Date.now().toString(36) + Math.random().toString(36).substr(2);
 
+	// Реальный адрес запроса: без него 404 (неверный маршрут/reverse-proxy)
+	// невозможно отличить от недоступного backend (502/network error).
+	const method = (error.config?.method || 'get').toUpperCase();
+	const url = `${error.config?.baseURL || ''}${error.config?.url || endpoint}`;
+
 	let formattedError = {
 		id: errorId,
 		timestamp,
 		endpoint,
+		method,
+		url,
 		message: 'Неизвестная ошибка',
 		type: 'UNKNOWN_ERROR',
 		status: null,
@@ -56,22 +58,20 @@ function formatApiError(error, endpoint) {
 				formattedError.message = 'Сервис временно недоступен';
 				break;
 		}
+	} else if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
+		// Таймаут запроса (axios при таймауте тоже заполняет error.request,
+		// поэтому проверяем код ДО ветки error.request)
+		formattedError = {
+			...formattedError,
+			type: 'TIMEOUT_ERROR',
+			message: `Превышено время ожидания ответа от сервера: ${method} ${url}`,
+		};
 	} else if (error.request) {
 		// Запрос был отправлен, но ответ не получен
 		formattedError = {
 			...formattedError,
 			type: 'NETWORK_ERROR',
-			message:
-				'Ошибка сети или сервер недоступен ' + error.request?.url ||
-				error.request?.config?.url ||
-				'',
-		};
-	} else if (error.code === 'ECONNABORTED') {
-		// Таймаут запроса
-		formattedError = {
-			...formattedError,
-			type: 'TIMEOUT_ERROR',
-			message: 'Превышено время ожидания ответа от сервера',
+			message: `Ошибка сети или сервер недоступен: ${method} ${url}`,
 		};
 	} else {
 		// Ошибка настройки запроса
@@ -82,19 +82,17 @@ function formatApiError(error, endpoint) {
 		};
 	}
 
-	console.error(`API Error [${errorId}] ${endpoint}:`, formattedError);
+	console.error(`API Error [${errorId}] ${method} ${url}:`, formattedError);
 	return formattedError;
 }
 
-function get(code, ip) {
-	const resolvedIp = getReqIp(ip);
+function get(code) {
 	return new Promise((resolve, reject) => {
 		const endpoint = `web/service/${code}`;
 		const config = {
 			method: 'GET',
 			maxBodyLength: Infinity,
 			url: endpoint,
-			baseURL: 'http://' + resolvedIp + ':4000/api/',
 			headers: {
 				'Content-Type': 'application/json',
 				'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -116,15 +114,13 @@ function get(code, ip) {
 	});
 }
 
-function del(code, ip) {
-	const resolvedIp = getReqIp(ip);
+function del(code) {
 	return new Promise((resolve, reject) => {
 		const endpoint = `web/service/${code}`;
 		const config = {
 			method: 'DELETE',
 			maxBodyLength: Infinity,
 			url: endpoint,
-			baseURL: 'http://' + resolvedIp + ':4000/api/',
 			headers: {
 				'Content-Type': 'application/json',
 				'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -146,15 +142,13 @@ function del(code, ip) {
 	});
 }
 
-function post(code, data, ip) {
-	const resolvedIp = getReqIp(ip);
+function post(code, data) {
 	return new Promise((resolve, reject) => {
 		const endpoint = `web/service/${code}`;
 		const config = {
 			method: 'POST',
 			maxBodyLength: Infinity,
 			url: endpoint,
-			baseURL: 'http://' + resolvedIp + ':4000/api/',
 			headers: {
 				'Cache-Control': 'no-cache, no-store, must-revalidate',
 				Pragma: 'no-cache',
@@ -163,7 +157,7 @@ function post(code, data, ip) {
 			timeout: 10000,
 			data,
 		};
-		console.log('post', code, data, resolvedIp);
+		console.log('post', code, data);
 		// Для обычных данных
 		if (code !== 'file')
 			config.headers['Content-Type'] = 'application/json';

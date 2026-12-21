@@ -12,7 +12,8 @@ const useSocketStore = create((set, get) => ({
 	info: 'asd',
 	setInfo: (info) => set({ info }),
 	fooEvents: [],
-	setfooEvents: (value) => set({ fooEvents: [...fooEvents, value] }),
+	setfooEvents: (value) =>
+		set((s) => ({ fooEvents: [...s.fooEvents, value] })),
 }));
 
 export default useSocketStore;

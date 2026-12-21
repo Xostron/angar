@@ -19,7 +19,7 @@ export default function Ethernet({ data, refDialog }) {
 	const clear = useWarn((s) => s.clear)
 
 	useEffect(() => {
-		get('eth', data.req_ip).then((o) => {
+		get('eth').then((o) => {
 			console.log('eth', o)
 			setInfo(o)
 		}).catch((e) => {
@@ -29,10 +29,10 @@ export default function Ethernet({ data, refDialog }) {
 			})
 		})
 	
-	}, [data.req_ip])
+	}, [])
 
 	const handleSave = () => {
-		post('eth', { mode: networkMode, ip, mask, gateway, dns }, data.req_ip).then((o) => {
+		post('eth', { mode: networkMode, ip, mask, gateway, dns }).then((o) => {
 			notification.success('Настройки сети сохранены')
 			data.resload()
 

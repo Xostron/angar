@@ -47,6 +47,39 @@
 	opacity: 0.6;
 }
 
+/* Заголовок раздела сервисной страницы */
+.page-service-title {
+	font-size: var(--fsz20);
+	font-weight: bold;
+}
+
+/* Лог POS: терминальный вывод pm2 logs */
+.page-service-term-info {
+	font-size: var(--fsz15);
+	min-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.page-service-terminal {
+	/* Занимает остаток высоты страницы, прокручивается внутри себя */
+	flex: 1 1 0;
+	min-height: var(--fsz90);
+	margin: 10px;
+	padding: var(--fsz10);
+	overflow: auto;
+	border: 1px solid var(--primary);
+	border-radius: 5px;
+	background-color: #0d1117;
+	color: #c9d1d9;
+	font-family: 'Consolas', 'Courier New', monospace;
+	font-size: var(--fsz18);
+	line-height: 1.35;
+	white-space: pre-wrap;
+	word-break: break-word;
+	tab-size: 4;
+}
+
 /* Навигация */
 .page-service-nav {
 	grid-area: 1/3/1/3;
