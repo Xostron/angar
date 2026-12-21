@@ -33,7 +33,7 @@ function statOnChange(obj, history) {
 	historyLog(event, store.prev.event, 'event', force)
 	// achieve - сообщения достижений
 	historyLog(achieve, store.prev.achieve, 'event', force)
-	// Перезагрузка POS
+	// Перезагрузка PC
 	firstLog(data.building, 'event')
 
 	// Устройства (состояние озонатор, увлажнитель и т.д.), кроме электроизмерений

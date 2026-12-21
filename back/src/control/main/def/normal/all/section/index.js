@@ -33,7 +33,7 @@ function section(start, bld, obj, s, seB, am, accAuto, resultFan, alrBld, alrAm)
 		// Секция в любом режиме
 		alrAlw = always(bld, sect, obj, s, se, m, am, accAuto, resultFan, alrBld)
 		// Аварии возникающие в секции, но останавливающие работу всего склада
-		sumAlrS = sumExtralrmSection(bld, obj)
+		const sumAlrS = sumExtralrmSection(bld, obj)
 		// Склад включен, секция в авто
 		on(bld, sect, obj, s, se, seB, m, am, accAuto, resultFan, start, alrBld || sumAlrS, alrAm, alrAlw)
 		// Склад выключен, секция не в авто

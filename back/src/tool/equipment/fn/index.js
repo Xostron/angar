@@ -25,7 +25,7 @@ function equip(data) {
 	const result = {}
 	result.building = [...data.building]
 	result.building.forEach((bld, idx) => {
-		// pos terminal
+		// PC terminal
 		result.building[idx].pc = data.pc || null
 		// Продукт склада
 		result.building[idx].product = data.product || null

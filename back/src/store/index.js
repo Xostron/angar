@@ -1,6 +1,26 @@
-const path = require('path')
+const path = require('path');
+const fs = require('fs');
+require('dotenv').config();
 
 const data = {
+	config: {
+		// "code": "2026-13",
+		// "id" : ""
+		// Режим запуска. READ- только чтение, но не управление, PROD - продакшн, DEV- разработка
+		mode: 'READ',
+		socket: true,
+	},
+	saveConfig: () => {
+		try {
+			fs.writeFileSync(
+				path.join(data.dataDir, 'config.json'),
+				JSON.stringify(data.config, null, 2),
+				'utf-8',
+			);
+		} catch (error) {
+			console.log('Ошибка сохранения настроек', error);
+		}
+	},
 	// Подключение к MongoDB (null если не доступно)
 	db: null,
 	// Кэш модулей выхода
@@ -10,10 +30,7 @@ const data = {
 	// Данные из файла retain, 1. файл читается один раз только при запуске проекта
 	// -> 2. далее в каждом цикле в аккумулятор retain записываем данные для сохранения
 	// -> 3. затем сохраняем в файл retain -> повтор цикла 2-3
-	retain: {
-		// Отображать клавиатуру или нет
-		// keyboard: false,
-	},
+	retain: {},
 	// Длина ключа ObjectId
 	oidLength: 24,
 	// Аккумулятор команд от web -> сохранение в retain
@@ -90,7 +107,15 @@ const data = {
 	acc: {},
 	// Аккумулятор (куча) для расчетов (здесь можно хранить всякое)
 	// valve - для управления в ручном режиме
-	heap: { fan: {}, smoking: {}, valve: {}, ozon: {}, analysis: {}, lock: {}, voltage: {} },
+	heap: {
+		fan: {},
+		smoking: {},
+		valve: {},
+		ozon: {},
+		analysis: {},
+		lock: {},
+		voltage: {},
+	},
 	// Аварии клапанов
 	alarmV: {},
 	// Аварии для логики
@@ -175,6 +200,32 @@ const data = {
 	retainDir: path.join(process.env.PATH_RETAIN),
 	factoryDir: path.join(process.env.PATH_FACTORY),
 	accDir: path.join(process.env.PATH_DATA, 'acc'),
+};
+
+// Добавление в стор основных настроек для PC. Выполняем только при загрузке
+try {
+	const cfg = require(path.join(data.dataDir, 'config.json'));
+	data.config = cfg;
+	console.log('Файл конфигурации загружен', cfg);
+} catch (err) {
+	// Значения по умолчанию
+	try {
+		const pc = require(path.join(data.dataDir, 'pc.json'));
+		data.config = {
+			code: pc.code,
+			id: pc._id,
+			mode: 'PROD',
+			socket: true,
+		};
+		// Записываем файл
+		data.saveConfig();
+		console.log('Сформирован новый файл конфигурации');
+	} catch (error) {
+		console.log(
+			'Нет файла конфигурации. Используем временнные значения',
+			data.config,
+		);
+	}
 }
 
 /**
@@ -183,11 +234,11 @@ const data = {
 function live(srvId = '') {
 	// Массовое обновление флагов (при сбросе аварии)
 	if (!srvId) {
-		for (const id in data.timestampIO) data.timestampIO[id] = new Date()
-		return
+		for (const id in data.timestampIO) data.timestampIO[id] = new Date();
+		return;
 	}
 	// Обновление флага по srvId
-	data.timestampIO[srvId] = new Date()
+	data.timestampIO[srvId] = new Date();
 }
 
 //
@@ -201,14 +252,14 @@ function live(srvId = '') {
  * @returns {object}
  */
 function readAcc(idB, name, key) {
-	data.acc ??= {}
-	data.acc[idB] ??= {}
-	if (!name && !key) return data.acc[idB]
-	data.acc[idB][name] ??= {}
-	if (!key) return data.acc[idB][name]
+	data.acc ??= {};
+	data.acc[idB] ??= {};
+	if (!name && !key) return data.acc[idB];
+	data.acc[idB][name] ??= {};
+	if (!key) return data.acc[idB][name];
 
-	data.acc[idB][name][key] ??= {}
-	return data.acc[idB][name][key]
+	data.acc[idB][name][key] ??= {};
+	return data.acc[idB][name][key];
 }
 
 // Установить флаг готовности секции - авто/руч/выкл
@@ -216,32 +267,38 @@ function toggleMode(key) {
 	return function (obj) {
 		// Очистить флаг готовности у всех секций - при выкл. склада
 		if (obj?.type === 'delB') {
-			delete data[key]?.[obj._build]
-			return
+			delete data[key]?.[obj._build];
+			return;
 		}
 		// Установить флаг готовности секции
-		data[key] ??= {}
-		data[key][obj._build] ??= {}
-		data[key][obj._build][obj._section] = obj.value
-	}
+		data[key] ??= {};
+		data[key][obj._build] ??= {};
+		data[key][obj._build][obj._section] = obj.value;
+	};
 }
 
 // Установить флаг готовности склада - Пуск-true/стоп-false
 function setToOffBuild(obj) {
 	// Очистить флаг готовности у склада
 	if (obj?.type === 'del') {
-		delete data.toOffBuild?.[obj._build]
-		return
+		delete data.toOffBuild?.[obj._build];
+		return;
 	}
 	// Установить флаг готовности
-	data.toOffBuild ??= {}
-	data.toOffBuild[obj._build] = obj.value
+	data.toOffBuild ??= {};
+	data.toOffBuild[obj._build] = obj.value;
 	// data.toOffBuild = { ...data.toOffBuild, [obj._build]: obj.value }
+}
+
+// Режим «только чтение»: единственный источник - data/config.json
+// (поле mode). Запись в модули и отправка состояния на Tenta отключаются.
+function isRead() {
+	return data.config?.mode === 'READ';
 }
 
 // Начало цикла главной программы
 function setTick() {
-	data.tick = +new Date().getTime()
+	data.tick = +new Date().getTime();
 }
 
 /**
@@ -255,23 +312,23 @@ function setTick() {
  */
 function isAllStarted(idB, idS, obj) {
 	// Задание канала
-	const tcnl = readAcc(idB, 'combi')?.tcnl
+	const tcnl = readAcc(idB, 'combi')?.tcnl;
 	// Текущая температура канала секции
-	const seTcnl = obj.value?.total?.[idS]?.tcnl?.min
+	const seTcnl = obj.value?.total?.[idS]?.tcnl?.min;
 	// Датчик неисправен -> false ()
-	if (seTcnl === null) return false
+	if (seTcnl === null) return false;
 
-	return data.watchdog.softFan?.[idS]?.allStarted && seTcnl < tcnl
+	return data.watchdog.softFan?.[idS]?.allStarted && seTcnl < tcnl;
 }
 
 // Базовая директория проекта
-const baseDir = data.baseDir
-const pubDir = data.pubDir
-const dataDir = data.dataDir
-const retainDir = data.retainDir
-const factoryDir = data.factoryDir
-const rootDir = data.rootDir
-const accDir = data.accDir
+const baseDir = data.baseDir;
+const pubDir = data.pubDir;
+const dataDir = data.dataDir;
+const retainDir = data.retainDir;
+const factoryDir = data.factoryDir;
+const rootDir = data.rootDir;
+const accDir = data.accDir;
 
 module.exports = {
 	data,
@@ -283,6 +340,7 @@ module.exports = {
 	accDir,
 
 	isAllStarted,
+	isRead,
 	setTick,
 	setToMan: toggleMode('toMan'),
 	setToAuto: toggleMode('toAuto'),
@@ -290,4 +348,4 @@ module.exports = {
 	setToOffBuild,
 	readAcc,
 	live,
-}
+};

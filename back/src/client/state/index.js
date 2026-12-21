@@ -4,7 +4,7 @@ const { delay } = require('@tool/command/time')
 /**
  * Получение данных от ЦС: Сервер ангара каждые 10 сек
  * отправляет состояние своих складов на Админ сервер (Tenta)
- * POS->Tenta
+ * PC->Tenta
  * @returns
  */
 module.exports = async function loopState() {

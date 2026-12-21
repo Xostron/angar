@@ -1,0 +1,26 @@
+// Коллекции структуры склада, которые сохраняются в отдельные json файлы.
+// Список общий для записи конфигурации (tool/init) и её очистки (tool/init/clear).
+module.exports = [
+	'building',
+	'equipment',
+	'fan',
+	'heating',
+	'module',
+	'pc',
+	'product',
+	'range',
+	'section',
+	'sensor',
+	'signal',
+	'solenoid',
+	'valve',
+	'factory',
+	'aggregate',
+	'device',
+	'cooler',
+	'binding',
+	'weather',
+	'converter',
+	'io',
+	'remote',
+];

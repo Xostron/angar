@@ -14,7 +14,7 @@ function fnRunning(agg, bld, owner, cmpr, stateAgg, acc, pinV, obj, s) {
 	const { pin = 0, hysteresisP = 0.2 } = bld.type === 'cold' ? s.cooler : s.coolerCombi
 	// Авария питания, перегрев двигателя, высокое давление, уровень масла
 	const alarm = stateAgg.state === 'alarm'
-	// Авария питания POS
+	// Авария питания PC
 	// Массив секций
 	const idsS = getIdsS(obj.data.section, bld._id)
 	const supply =

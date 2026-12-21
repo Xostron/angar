@@ -8,6 +8,7 @@ const {
 	shutdown,
 	upt_soft,
 	pm2_cmd,
+	pm2Log,
 	build,
 	autoLogin,
 	reload_netmanager,
@@ -23,7 +24,9 @@ const {
 	timezoneSet,
 	disconnect_wifi,
 	switching,
-	keyboard,
+	getConfig,
+	setConfig,
+	setPcCode,
 	statClear,
 	statInfo,
 	saveSettings,
@@ -43,11 +46,13 @@ function service(router) {
 		set_ip(),
 	);
 	// Перезагрузка PC
-	serviceRouter.get('/reboot', log('pos', 'Перезагрузка PC'), reload());
+	serviceRouter.get('/reboot', log('pc', 'Перезагрузка PC'), reload());
 	// Выключение PC
-	serviceRouter.get('/shutdown', log('pos', 'Выключение PC'), shutdown());
+	serviceRouter.get('/shutdown', log('pc', 'Выключение PC'), shutdown());
 	// Обновить оборудование
 	serviceRouter.get('/equipment', log('config', 'Обновление конфигурации оборудования'), equip());
+	// Запрос конфигурации у AdminServer (синоним /equipment, единое имя для PC/Tenta)
+	serviceRouter.get('/init', log('config', 'Запрос конфигурации оборудования'), equip());
 	// Обновить ПО
 	serviceRouter.get('/upt_soft', log('soft', 'Обновление ПО'), upt_soft());
 	// pm2 restart
@@ -58,10 +63,12 @@ function service(router) {
 	);
 	// npm install && npm run build
 	serviceRouter.get('/build', log('soft', 'Сборка проекта'), build());
+	// Лог PC (снимок вывода `pm2 logs`)
+	serviceRouter.get('/log', pm2Log());
 	// AutoLogin On/Off
 	serviceRouter.get(
 		'/auto_login/:flag',
-		log('pos', (req) => `AutoLogin: ${req.params.flag}`),
+		log('pc', (req) => `AutoLogin: ${req.params.flag}`),
 		autoLogin(),
 	);
 	// Перезапуск сети
@@ -93,20 +100,20 @@ function service(router) {
 		eth_manager(),
 	);
 	// Синхронизировать время через интернет
-	serviceRouter.get('/sync_time', log('pos', 'Синхронизация времени'), sync_time());
+	serviceRouter.get('/sync_time', log('pc', 'Синхронизация времени'), sync_time());
 	// Установить время и дату вручную
 	serviceRouter.post(
 		'/set_time',
-		log('pos', 'Установка даты и времени', (req) => req.body?.dt),
+		log('pc', 'Установка даты и времени', (req) => req.body?.dt),
 		set_time(),
 	);
-	// Список часовых поясов и текущая зона POS
+	// Список часовых поясов и текущая зона PC
 	serviceRouter.get('/timezone', timezoneInfo());
-	// Установить часовой пояс POS
+	// Установить часовой пояс PC
 	serviceRouter.post(
 		'/timezone',
 		log(
-			'pos',
+			'pc',
 			(req) => `Часовой пояс: ${req.body?.zone ?? ''}`,
 			(req) => req.body?.zone,
 		),
@@ -115,14 +122,22 @@ function service(router) {
 
 	// Установить файл с конфигурацией оборудования
 	serviceRouter.post('/file', log('config', 'Установка конфигурации из файла'), file());
+	// Настройки PC (code, mode, socket) - data/config.json
+	serviceRouter.get('/config', getConfig());
 	serviceRouter.post(
-		'/keyboard',
+		'/config',
 		log(
 			'config',
-			(req) => `Экранная клавиатура: ${req.body?.value ? 'включена' : 'отключена'}`,
-			(req) => req.body?.value,
+			(req) => `Настройка PC: код ${req.body?.code ?? ''}, режим ${req.body?.mode ?? ''}`,
+			(req) => req.body?.code,
 		),
-		keyboard(),
+		setConfig(),
+	);
+	// Смена кода PC: очистка структуры и повторный запрос конфигурации
+	serviceRouter.post(
+		'/code',
+		log('config', (req) => `Смена кода PC: ${req.body?.code ?? ''}`, (req) => req.body?.code),
+		setPcCode(),
 	);
 
 	// Статистика
@@ -133,12 +148,12 @@ function service(router) {
 	serviceRouter.post('/settings', log('config', 'Сохранение настроек на сервере'), saveSettings());
 	serviceRouter.get('/settings', log('config', 'Загрузка настроек с сервера'), getSettings());
 	// Закрытие браузера
-	serviceRouter.get('/close_chrom', log('pos', 'Закрытие браузера'), close_chrom());
+	serviceRouter.get('/close_chrom', log('pc', 'Закрытие браузера'), close_chrom());
 }
 
 /**
  * Middleware логирования служебного действия в «Архив действий» (в начале обработки)
- * @param {string} type Раздел: network | soft | config | pos
+ * @param {string} type Раздел: network | soft | config | pc
  * @param {string|function} title Заголовок или функция (req) => string
  * @param {function} [valueFn] Значение (req) => any
  */

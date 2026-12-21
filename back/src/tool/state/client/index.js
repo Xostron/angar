@@ -1,8 +1,16 @@
 const fnPrepare = require('./prepare');
-const api = require('@tool/api');
+const { transmit } = require('@socket/client/state');
+const { onlySocket } = require('@socket/client/config');
+const { isRead } = require('@store');
 
 const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const offset = new Date().getTimezoneOffset();
+
+// Время последнего предупреждения об отсутствии канала socket.io, мс
+let lastWait = 0;
+
+// Время последнего сообщения о режиме READ, мс
+let lastReadLog = 0;
 
 const apiConfig = (data, params) => ({
 	method: 'POST',
@@ -20,11 +28,11 @@ const apiConfig = (data, params) => ({
 
 /**
  * Собрать данные по складам и отправить на Админ-сервер
- * POS -> Tenta
+ * PC -> Tenta
  * если запрос не успешен не фиксировать в аккумуляторе прошлых значений
  * @returns
  */
-module.exports = async function state() {
+async function state() {
 	try {
 		// Пропуск отправки данных на локальном хосте
 		if (['127.0.0.1', 'localhost'].includes(process.env.IP)) {
@@ -35,19 +43,46 @@ module.exports = async function state() {
 			return false;
 		}
 
+		// Режим только чтения: состояние на Tenta не отправляется (data/config.json -> mode)
+		if (isRead()) {
+			if (Date.now() - lastReadLog > 60000) {
+				lastReadLog = Date.now();
+				console.log(
+					'\x1b[32m%s\x1b[0m',
+					'PC->Tenta: 1. Режим READ. Отправка состояния отключена',
+				);
+			}
+			return false;
+		}
+
+		// Режим «только сокет»: пока канал не готов, данные не собираем и не отправляем
+		if (onlySocket()) {
+			const pc = require('@socket/client');
+			if (!pc.isConnected()) {
+				if (Date.now() - lastWait > 60000) {
+					lastWait = Date.now();
+					console.log(
+						'\x1b[33m%s\x1b[0m',
+						'PC->Tenta: нет соединения socket.io, ожидание (HTTP отключен)',
+					);
+				}
+				return false;
+			}
+		}
+
 		// Формирование state (значения данных по PC)
-		console.log('\x1b[32m%s\x1b[0m', 'POS->Tenta: 1. Подготовка данных...');
+		console.log('\x1b[32m%s\x1b[0m', 'PC->Tenta: 1. Подготовка данных...');
 		const o = await fnPrepare();
 		console.log(
 			'\x1b[32m%s\x1b[0m',
-			'POS->Tenta: 1. ✅Подготовка пройдена',
+			'PC->Tenta: 1. ✅Подготовка пройдена',
 		);
 
 		// Если данные не готовы -> пропуск итерации
 		if (!o) {
 			console.log(
 				'\x1b[32m%s\x1b[0m',
-				'POS->Tenta: 2. ✅Данные не готовы. Операция закончена',
+				'PC->Tenta: 2. ✅Данные не готовы. Операция закончена',
 			);
 			return false;
 		}
@@ -57,15 +92,7 @@ module.exports = async function state() {
 		if (!result.length) {
 			console.log(
 				'\x1b[32m%s\x1b[0m',
-				'POS->Tenta: 2. Изменений не было. Операция закончена',
-			);
-			return false;
-		}
-
-		if (process.env.NODE_ENV === 'READ') {
-			console.log(
-				'\x1b[32m%s\x1b[0m',
-				'POS->Tenta: 2. Режим READ. Отмена отправки',
+				'PC->Tenta: 2. Изменений не было. Операция закончена',
 			);
 			return false;
 		}
@@ -73,7 +100,7 @@ module.exports = async function state() {
 		// Передать данные INIT или delta
 		console.log(
 			'\x1b[32m%s\x1b[0m',
-			'POS->Tenta: 2. Соединение с Tenta...',
+			'PC->Tenta: 2. Соединение с Tenta...',
 			process.env.API_URI,
 		);
 
@@ -82,7 +109,8 @@ module.exports = async function state() {
 		// Последующие данные params = null
 		const params = hub?.init ? null : { type: 'init' };
 		const config = apiConfig(result, params);
-		const response = await api(config);
+		// Передача состояния: socket.io (событие pc:state), при недоступности - HTTP
+		const response = await transmit(result, params, config);
 
 		console.log(
 			'\x1b[32m%s\x1b[0m',
@@ -92,6 +120,16 @@ module.exports = async function state() {
 			// JSON.stringify(result, null, ' ')
 		);
 		// Запрос не успешен
+		if (response?.transport === 'none') {
+			// Режим «только сокет»: канал недоступен, аккумулятор не обновляем -
+			// накопленные данные уйдут после переподключения
+			console.log(
+				'\x1b[33m%s\x1b[0m',
+				'PC->Tenta: 3. Ожидание канала socket.io, данные не отправлены',
+				result?.length,
+			);
+			return false;
+		}
 		if (!response.data) {
 			// || +diffing?.temp?.value === 15) {
 			console.log(
@@ -101,7 +139,7 @@ module.exports = async function state() {
 				diffing?.temp?.value,
 			);
 			throw new Error(
-				'POS->Tenta: 3. ❌Не удалось передать данные на Tenta',
+				'PC->Tenta: 3. ❌Не удалось передать данные на Tenta',
 			);
 		}
 		console.log(
@@ -126,11 +164,30 @@ module.exports = async function state() {
 				: JSON.parse(JSON.stringify({ ...hub.state, ...diffing }));
 		console.log(
 			'\x1b[32m%s\x1b[0m',
-			'3. ✅POS->Tenta: Данные переданы',
+			'3. ✅PC->Tenta: Данные переданы',
 			result?.length,
+			response?.transport,
 		);
 		return true;
 	} catch (error) {
 		throw error;
 	}
-};
+}
+
+// Очередь передачи состояния: prepare() меняет аккумулятор store.hub,
+// поэтому сборка и отправка данных не должны выполняться параллельно
+let chain = Promise.resolve();
+
+/**
+ * Передача состояния PC на Tenta.
+ * Вызовы сериализуются: одновременно выполняется только одна передача.
+ * @returns {Promise<boolean>} true - данные переданы
+ */
+function send() {
+	const next = chain.then(state, state);
+	chain = next.catch(() => {});
+	return next;
+}
+
+module.exports = send;
+module.exports.send = send;

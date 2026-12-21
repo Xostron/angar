@@ -19,8 +19,13 @@ function isChanged(v, vprev, level) {
 			// Прошлые значение не инициализированы -> фиксируем как изменения
 			// if (vprev.every((el) => el === undefined)) return true
 			// Прошлые значения есть, проверка границ 10В, или мин/макс порог
-			return v.some((cur, i) => cur <= hyst.voltage.min || cur >= hyst.voltage.max)
+			//return v.some((cur, i) => cur <= hyst.voltage.min || cur >= hyst.voltage.max)
 			// проверка границ 10В (отключено)
+			
+			// Прошлые значения не инициализированы -> фиксируем как изменения
+			if (!vprev || vprev.length < v.length) return true
+			// Прошлые значения есть: фиксируем изменение по дельте 10В
+			// либо при выходе за мин/макс порог
 			return v.some(
 				(cur, i) =>
 					cur > vprev[i] + hyst.voltage.delta ||

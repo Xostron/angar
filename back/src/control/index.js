@@ -2,7 +2,7 @@ const hrtime = process.hrtime.bigint
 const os = require('os')
 const writeVal = require('@tool/control/write/index')
 const { cValue, cAlarm } = require('@socket/emit')
-const { data: store } = require('@store/index')
+const { data: store, isRead } = require('@store/index')
 const { delay } = require('@tool/command/time')
 const webAlarm = require('@tool/web_alarm')
 const { statOnChange } = require('../stat')
@@ -21,15 +21,21 @@ const { reset } = require('@tool/reset')
 
 // Контроль работы склада
 async function control() {
+	// obj создаётся до try: режим (микросервис/монолит) должен возвращаться
+	// даже при прерывании цикла командой оператора (Aboc)
+	const obj = JSON.parse(data)
+	// Режим опроса: из рамы (data/pc.json), при обрыве цикла - прошлое значение,
+	// иначе store.isIo на один цикл переключался бы в «монолит»
+	let isIo = store.isIo
 	try {
 		// Проверка состояния батареи
 		battery()
 		// testBattery()
 		// Начало отсчета цикла
-		const obj = JSON.parse(data)
 		// Анализ данных с модулей ПЛК и отправка на Web-клиент
 		await Aboc.asycall(analysis)(obj)
 		// await analysis(obj)
+		isIo = obj.data.pc?.isIo ?? store.isIo
 		// Логика
 		Aboc.call(main)(obj)
 		// Выхода: Команды управления
@@ -38,8 +44,10 @@ async function control() {
 		Aboc.call(writeLock)(obj)
 		// writeLock(obj)
 		// Выхода: Запись в модули: [микросервис] : [монолит]
-		obj.data.pc?.isIo ? await writeIO(obj.output) : await writeVal(obj.output)
-		obj.data.pc?.isIo ? await resetIO(obj.output) : null
+		// В режиме READ (data/config.json -> mode) управляющие записи запрещены:
+		// writeVal/writeIO отключаются сами, сброс аварии (resetIO) - здесь
+		isIo ? await writeIO(obj.output) : await writeVal(obj.output)
+		isIo && !isRead() ? await resetIO(obj.output) : null
 		// Аварии для web
 		const alr = await Aboc.asycall(webAlarm)(obj)
 		// Статистика
@@ -48,14 +56,14 @@ async function control() {
 		await Aboc.asycall(save)(obj)
 
 		// В режиме микросервиса
-		obj.data.pc?.isIo ? await delay(300) : null
+		isIo ? await delay(300) : null
 		// await delay(4000)
 		Aboc.refresh()
-		return obj.data.pc?.isIo
 	} catch (error) {
 		await delay(5000)
 		exception(error)
 	}
+	return isIo
 }
 
 // Главный цикл управления

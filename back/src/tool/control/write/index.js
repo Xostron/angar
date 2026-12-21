@@ -1,7 +1,7 @@
 const { timeout } = require('@tool/message/plc_module')
 const make = require('../make')
 const Aboc = require('@tool/abort_controller')
-const {data:store} = require('@store/index')
+const {data:store, isRead} = require('@store/index')
 /**
  * Записать данные в модули
  * @param {*} obj Глобальные данные о складе
@@ -10,12 +10,12 @@ const {data:store} = require('@store/index')
 async function write(arr) {
 	// console.log(9911, arr)
 	try {
-		// TDOD Режим только чтения без записи в модуля
-		if (process.env.NODE_ENV === 'READ') {
-			console.log('process.env.NODE_ENV', process.env.NODE_ENV)
+		// Режим только чтения без записи в модули (data/config.json -> mode)
+		if (isRead()) {
+			console.log('Режим READ: запись в модули отключена')
 			return null
 		}
-		if (!arr.length) return null
+		if (!Array.isArray(arr) || !arr.length) return null
 
 		const ok = {}
 		for (const m of arr) {
@@ -28,7 +28,7 @@ async function write(arr) {
 			if (!timeout(idsB, idsM, m.ip, m)) continue
 
 			// Запись данных в модуль
-			v = await make(m, 'write')
+			const v = await make(m, 'write')
 
 			await pause(store.tPause)
 

@@ -12,25 +12,101 @@ const network = require('@tool/scripts/network');
 const eth = require('@tool/scripts/eth');
 const time = require('@tool/scripts/time');
 const statistic = require('@tool/scripts/statistic');
+const logs_pm2 = require('@tool/scripts/logs_pm2');
 const _ping = require('@tool/scripts/ping');
 const fsp = require('fs').promises;
 const { writeConfig } = require('@tool/init');
+const changeCode = require('@tool/init/set_code');
 const { data } = require('@store');
 const api = require('@tool/api');
 
-function keyboard() {
+// Допустимые режимы запуска PC (поле mode файла data/config.json)
+const MODES = ['PROD', 'DEV', 'READ'];
+
+// Настройки PC (code, mode, socket) из data/config.json
+function getConfig() {
 	return (req, res) => {
 		try {
-			const value = req.body?.value;
-			if (value === undefined || value == null)
-				return res.status(400).json({ txt: 'не передан параметр' });
-			data.retain.keyboard = value;
-			res.json({ result: 'ok' });
+			res.json({ ...data.config });
 		} catch (error) {
-			res.status(400).json({ txt: error.toString() });
+			res.status(400).json({ error: error.toString() });
 		}
 	};
 }
+
+// Сохранение настроек PC в data/config.json
+// Смена кода PC дополнительно очищает структуру и повторно запрашивает
+// конфигурацию у AdminServer (tool/init/set_code), поэтому терминал не
+// продолжает работу по конфигурации предыдущего склада.
+function setConfig() {
+	return async (req, res) => {
+		try {
+			const { code, mode, socket } = req.body ?? {};
+			// Код PC проверяем до применения остальных настроек
+			const hasCode = code !== undefined;
+			const value = hasCode ? String(code ?? '').trim() : null;
+			if (hasCode && !value)
+				return res.status(400).json({ error: 'Не передан код' });
+
+			const next = { ...data.config };
+			if (mode !== undefined) {
+				if (!MODES.includes(mode))
+					return res
+						.status(400)
+						.json({ error: `Некорректный режим запуска: ${mode}` });
+				next.mode = mode;
+			}
+			if (socket !== undefined) next.socket = !!socket;
+			data.config = next;
+
+			let changed = false;
+			let pcInit = null;
+			if (hasCode) {
+				changed = String(data.config?.code ?? '') !== value;
+				const result = await changeCode(value);
+				pcInit = result?.init ?? null;
+			} else {
+				data.saveConfig();
+			}
+
+			res.json({
+				result: 'ok',
+				config: { ...data.config },
+				changed,
+				init: pcInit,
+			});
+		} catch (error) {
+			res.status(400).json({ error: error.toString() });
+		}
+	};
+}
+
+// Смена кода PC (POST /api/web/service/code)
+function setPcCode() {
+	return async (req, res) => {
+		const value = String(req.body?.code ?? '').trim();
+		if (!value) return res.status(400).json({ error: 'Не передан код' });
+		try {
+			const result = await changeCode(value);
+			res.json({ result: 'ok', ...result, config: { ...data.config } });
+		} catch (error) {
+			res.status(400).json({ error: error.toString() });
+		}
+	};
+}
+
+// Лог PC: последние строки вывода `pm2 logs` (?lines=300)
+function pm2Log() {
+	return (req, res) => {
+		logs_pm2(req.query?.lines)
+			.then((r) => res.json({ ...r, date: new Date() }))
+			.catch((err) => {
+				console.log('pm2Log', err);
+				res.status(400).json({ error: err.message || err.toString() });
+			});
+	};
+}
+
 function statInfo() {
 	return (req, res) => {
 		statistic
@@ -265,7 +341,7 @@ function set_time() {
 	};
 }
 
-// Список часовых поясов и текущая зона POS
+// Список часовых поясов и текущая зона PC
 function timezoneInfo() {
 	return (req, res) => {
 		time
@@ -282,7 +358,7 @@ function timezoneInfo() {
 	};
 }
 
-// Установка часового пояса POS
+// Установка часового пояса PC
 function timezoneSet() {
 	return (req, res) => {
 		time
@@ -307,7 +383,6 @@ function saveSettings() {
 		const config = {
 			method: 'POST',
 			url: 'angar/retain',
-			headers: { ip: process.env.IP },
 			data: { retain: JSON.stringify(data.retain) },
 		};
 		api(config)
@@ -324,7 +399,6 @@ function getSettings() {
 		const config = {
 			method: 'GET',
 			url: 'angar/retain',
-			headers: { ip: process.env.IP },
 		};
 		api(config)
 			.then((r) => {
@@ -347,6 +421,7 @@ module.exports = {
 	shutdown,
 	upt_soft,
 	pm2_cmd,
+	pm2Log,
 	build,
 	net_info,
 	set_ip,
@@ -364,7 +439,9 @@ module.exports = {
 	timezoneSet,
 	disconnect_wifi,
 	switching,
-	keyboard,
+	getConfig,
+	setConfig,
+	setPcCode,
 	statInfo,
 	statClear,
 	getSettings,

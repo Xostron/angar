@@ -1,4 +1,5 @@
 const axios = require('axios');
+const { data: store } = require('@store');
 
 const api = axios.create({
 	// Axios Interceptors
@@ -11,14 +12,18 @@ const api = axios.create({
 
 // Добавляем интерцептор, который сработает перед каждым запросом
 api.interceptors.request.use((config) => {
-	const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-	const offset = new Date().getTimezoneOffset();
-	// console.log('timezone', timezone);
-	// console.log('offset', offset);
+	// Идентификация PC на AdminServer: код, pcId (Tenta) и IP (старые терминалы).
+	// Код читается из data/config.json в момент запроса - его можно изменить
+	// без перезапуска процесса (см. tool/init/set_code).
+	const conf = store.config ?? {};
+	if (conf.code) config.headers['code'] = String(conf.code);
+	if (conf.id) config.headers['pcid'] = String(conf.id);
+	if (process.env.IP) config.headers['ip'] = String(process.env.IP);
 
-	// Добавляем кастомные заголовки
-	config.headers['X-Client-Timezone'] = timezone;
-	config.headers['X-Client-Timezone-Offset'] = offset;
+	// Добавляем таймзоны в заголовки
+	config.headers['X-Client-Timezone'] =
+		Intl.DateTimeFormat().resolvedOptions().timeZone;
+	config.headers['X-Client-Timezone-Offset'] = new Date().getTimezoneOffset();
 
 	return config;
 });

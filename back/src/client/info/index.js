@@ -1,6 +1,7 @@
 const { delay } = require('@tool/command/time');
 const api = require('@tool/api');
 const getInfo = require('@tool/init/info');
+const { data: store } = require('@store');
 const period = 2 * 60 * 60 * 1000;
 
 /**
@@ -22,14 +23,16 @@ module.exports = async function info() {
 };
 
 async function sendInfo() {
-	if (['127.0.0.1', 'localhost'].includes(process.env.IP)) return;
+	// Локальный адрес допустим, только если PC идентифицируется кодом
+	const code = store?.config?.code ? String(store.config.code) : null;
+	if (!code && ['127.0.0.1', 'localhost'].includes(process.env.IP)) return;
 	try {
 		const obj = await getInfo();
 		console.log(JSON.stringify(obj, null, 2));
+		// Идентификация PC на Tenta - заголовки code/pcid/ip (см. tool/api)
 		const config = {
 			method: 'POST',
-			url: process.env.API_URI + 'angar/info',
-			headers: { ip: process.env.IP },
+			url: 'angar/info',
 			data: obj,
 		};
 		await api(config);

@@ -1,7 +1,7 @@
 const { loggerEvent } = require('@tool/logger')
 const { data: store } = require('@store')
 /**
- * Логирование перезагрузки POS
+ * Логирование перезагрузки PC
  * @param {object[]} arr массив текущих сообщений
  * @param {object} prev хранилище прошлого значения
  * @param {object} level уровень
@@ -13,7 +13,7 @@ function firstLog(building, level) {
 		const message = {
 			uid: 1,
 			bldId: el._id,
-			title: (el.name + '. Перезагрузка POS-терминала').trim(),
+			title: (el.name + '. Перезагрузка PC-терминала').trim(),
 			value: true,
 		}
 		loggerEvent[level]({ message })

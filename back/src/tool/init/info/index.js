@@ -6,7 +6,7 @@ const time = require('@tool/scripts/time');
 async function info() {
 	const frontInfo = require('../../../../../front/package.json');
 	const backInfo = require('../../../../package.json');
-	// Зона POS: имя читаем из системы, смещение считаем по имени.
+	// Зона PC: имя читаем из системы, смещение считаем по имени.
 	// Процесс Node кэширует зону, поэтому после смены пояса
 	// Intl.DateTimeFormat().resolvedOptions().timeZone останется прежней.
 	const zone = time.systemZone();
@@ -16,7 +16,7 @@ async function info() {
 		front: frontInfo.version,
 		platform: process.platform,
 		date: new Date(),
-		// Зона POS: интерфейс показывает время в ней, даже если открыт удалённо
+		// Зона PC: интерфейс показывает время в ней, даже если открыт удалённо
 		timezone: zone,
 		offset: time.zoneOffsetMin(zone),
 		db: {

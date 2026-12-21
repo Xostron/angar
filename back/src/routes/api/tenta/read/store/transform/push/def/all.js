@@ -1,5 +1,4 @@
 const mes = require('@dict/message')
-const { data: store } = require('@store')
 
 function all(idB, obj) {
 	const r = []

@@ -20,8 +20,6 @@ const { remTime } = require('@tool/command/time')
  */
 function combiAchieve(fnChange, code, accCold, acc, se, s, bld, clr) {
 	// "Температура задания достигнута"
-	// console.log(11, se.tprd, accCold.tgtTprd, se.tprd <= accCold.tgtTprd)
-
 	if (
 		accCold.tgtTprd !== null &&
 		se.tprd <= accCold.tgtTprd &&

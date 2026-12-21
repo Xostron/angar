@@ -1,5 +1,5 @@
 const fnApi = require('@tool/api_plc_io')
-const { data: store, live } = require('@store')
+const { data: store, live, isRead } = require('@store')
 const { getServices } = require('@tool/api_plc_io/fn')
 
 const apiConfig = (data, params = {}) => ({
@@ -17,6 +17,8 @@ const apiConfig = (data, params = {}) => ({
  * @returns
  */
 async function writeIO(out) {
+	// Режим только чтения (data/config.json -> mode): запись выходов запрещена
+	if (isRead()) return console.log('🟡output [plc_io]: Режим READ, запись отключена')
 	if (!out) return console.log('🟡output [plc_io]: Нет данных для записи')
 
 	// Наличие изменений -> данные на запись

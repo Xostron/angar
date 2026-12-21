@@ -21,7 +21,7 @@ function saveToDB(code, data) {
 			console.error(`1. Ошибка записи в ${code}:`, err.message, err),
 		);
 	} catch (e) {
-		console.error(`2. Ошибка записи в ${code}:`, e.message, err);
+		console.error(`2. Ошибка записи в ${code}:`, e.message, e);
 	}
 }
 

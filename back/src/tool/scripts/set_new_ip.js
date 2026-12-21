@@ -28,10 +28,6 @@ function set_new_ip(ip) {
 		let envContent = fs.readFileSync(frontEnvPath, 'utf8');
 		// Заменяем строку PUBLIC_SOCKET_URI на новую с ip
 		envContent = envContent.replace(
-			/\nPUBLIC_SOCKET_URI=[^\r\n]*/,
-			`\nPUBLIC_SOCKET_URI=http://${ip}:4000`,
-		);
-		envContent = envContent.replace(
 			/\nPUBLIC_API=[^\r\n]*/,
 			`\nPUBLIC_API=http://${ip}:4000/api/`,
 		);

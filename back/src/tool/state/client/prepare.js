@@ -7,7 +7,7 @@ const { readTO } = require('@tool/json')
 const deltaTol = require('../fn/delta')
 const fsp = require('fs').promises
 /**
- * POS -> Tenta
+ * PC -> Tenta
  * Формирование state (значения данных по PC)
  * @returns {object}	result Данные по датчикам (для Tenta админки),
  * 						hub: {init:date, last:date, state:object}
@@ -53,6 +53,6 @@ module.exports = async function prepareReq() {
 		result = convertTenta(diffing ?? present, data.pc._id)
 		return { result, hub, present, diffing }
 	} catch (error) {
-		console.error('\x1b[33m%s\x1b[0m', 'POS->Tenta: 1. ❌Ошибка подготовки данных', error)
+		console.error('\x1b[33m%s\x1b[0m', 'PC->Tenta: 1. ❌Ошибка подготовки данных', error)
 	}
 }
