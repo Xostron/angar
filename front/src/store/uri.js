@@ -15,7 +15,7 @@ if (isDev) {
 	// My
 	// const test = '192.168.21.39';
 	// Ascar
-	const test = '192.168.21.99:4000';
+	const test = '192.168.21.41:4000';
 	uri = test;
 	console.log('В режиме development, uri: ' + uri);
 }

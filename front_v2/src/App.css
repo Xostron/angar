@@ -75,7 +75,6 @@
   padding: 0;
   box-sizing: border-box;
   font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
-  overflow-y: hidden;
 }
 body::-webkit-scrollbar,
 html::-webkit-scrollbar {
@@ -84,6 +83,7 @@ html::-webkit-scrollbar {
 
 html,
 body {
+  overflow-y: hidden;
   height: 100vh;
   width: 100vw;
   -ms-overflow-style: none;
