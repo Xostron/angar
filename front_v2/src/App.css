@@ -75,6 +75,7 @@
   padding: 0;
   box-sizing: border-box;
   font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
+  overflow-y: hidden;
 }
 body::-webkit-scrollbar,
 html::-webkit-scrollbar {
