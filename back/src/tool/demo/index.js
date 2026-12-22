@@ -31,7 +31,7 @@ function fnDemo(obj) {
 
 		// ДЕМО ВКЛЮЧЕН
 		// Аккумулятор демо режима (сохраняется в retain для
-		// просмотра журнала и для работы после перезагрузки POS в полночь)
+		// просмотра журнала и для работы после перезагрузки PC в полночь)
 		const demo = store.retain[bld._id].demo
 		// Код текущего теста
 		const code = checklistPNR[demo.order].code
