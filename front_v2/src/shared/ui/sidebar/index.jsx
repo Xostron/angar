@@ -1,8 +1,8 @@
-import './style.css';
+import style from './style.module.css';
 
 const Sidebar = ({ children, type = 'left' }) => {
-  let cls = 'sidebar';
-  if (type == 'right') cls += ' right';
+  let cls = style.sidebar;
+  if (type == 'right') cls = `${cls} ${style.right}`;
   return <aside className={cls}>{children}</aside>;
 };
 

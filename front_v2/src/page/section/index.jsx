@@ -6,7 +6,7 @@ import Indoor from '@src/widgets/aside_indoor';
 import AsideAlarm from '../../widgets/aside_alarm';
 import useEquipStore from '@src/entities/store/equipment';
 import defSection from './content';
-import '../main/style.css';
+import stl from '../main/style.module.css';
 
 // Склад: карточки секций
 const SectionPage = () => {
@@ -17,7 +17,7 @@ const SectionPage = () => {
   const Sec = defSection?.[bType];
 
   return (
-    <main className="main-page">
+    <main className={stl.main}>
       <Sidebar>
         <Outdoor />
         <AsideAlarm idB={idB} />

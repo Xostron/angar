@@ -8,7 +8,7 @@ import AsideAlarm from '../../widgets/aside_alarm';
 import useEquipStore from '@src/entities/store/equipment';
 import ScardNormal from '@src/widgets/scard/def/normal';
 import defScard from '@src/widgets/scard';
-import '../main/style.css';
+import stl from '../main/style.module.css';
 
 // Склад: карточки секций
 const BuildingPage = () => {
@@ -22,7 +22,7 @@ const BuildingPage = () => {
   const Scard = defScard?.[bType] ?? ScardNormal;
 
   return (
-    <main className="main-page">
+    <main className={stl.main}>
       <Sidebar>
         <Outdoor />
         <AsideAlarm idB={idB} />

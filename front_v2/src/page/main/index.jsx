@@ -3,7 +3,7 @@ import ScrollGrid from '../../shared/ui/scroll_grid';
 import Outdoor from '../../widgets/outdoor';
 import Sidebar from '../../shared/ui/sidebar';
 import Bcard from '@src/widgets/bcard';
-import './style.css';
+import style from './style.module.css';
 
 // Начальная страница: карточки складов
 const MainPage = () => {
@@ -12,9 +12,9 @@ const MainPage = () => {
   const isCN = arrB.some((bld) => bld.type != 'cold');
 
   return (
-    <main className="main-page">
+    <main className={style.main}>
       <Sidebar>
-        <Outdoor onOut={isCN}/>
+        <Outdoor onOut={isCN} />
       </Sidebar>
       <ScrollGrid size="bcard">
         {bCard &&
