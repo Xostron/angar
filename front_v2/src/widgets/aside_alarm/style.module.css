@@ -1,18 +1,17 @@
 .container {
-  padding-inline: 24px;
   display: flex;
   flex-direction: column;
   height: 492px;
+  padding-inline: 24px;
   justify-content: space-between;
 }
 
 .incident {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  padding: 32px 0px;
+  gap: 8px;
+  padding-top: 32px;
 }
 
 .achieve {
-  padding-top: 24px;
 }
