@@ -9,9 +9,11 @@ function ValveCardGroup({ idB, idS }) {
       <span>Клапана</span>
       <div className={style.content}>
         {!!valve?.length &&
-          valve.map((el) => (
-            <ValveCard key={el.valve[0]._id} data={el} idB={idB} idS={idS} />
-          ))}
+          valve
+            .sort((a, b) => a?.type?.length - b?.type?.length)
+            .map((el) => (
+              <ValveCard key={el.valve[0]._id} data={el} idB={idB} idS={idS} />
+            ))}
       </div>
     </section>
   );

@@ -4,6 +4,7 @@ import style from './style.module.css';
 
 function ValveCard({ idB, idS, data }) {
   const openModal = useModalStore((s) => s.open);
+  console.log(data)
   return (
     <div className={style.container}>
       <Progress width={74} value={data?.value} heat={false} mode="number" />
