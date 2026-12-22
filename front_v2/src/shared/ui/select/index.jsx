@@ -23,7 +23,7 @@ export default function Select({
   return (
     <div style={{ ...stl }} className={cl}>
       {img}
-      <span className={style.text}>{val?.name ?? val?.title ?? val}</span>
+      <span className={style.text}>{val?.name ?? val?.title ?? ''}</span>
       <img
         onClick={toggleModal}
         className={style.arrow}

@@ -6,9 +6,6 @@ import style from './style.module.css';
 
 //   Левая боковая панель - аварии склада
 function AsideAlarm({ idB }) {
-  //   Авторежим
-  const am = useInputStore((s) => s?.input?.retain?.[idB]?.automode);
-
   //   Аварии авторежимов
   const notification = useInputStore(
     (s) => s?.alarm?.monit?.warning?.[idB]?.[0],

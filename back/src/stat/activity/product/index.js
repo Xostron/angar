@@ -7,10 +7,10 @@ module.exports = (code, obj, oData) => {
 	// web
 	let title = `${bld.name} ${bld.code}: ` + mes[503].msg + ` (${obj.name})`
 	// мобильный
-	if (obj.val) title= `${bld.name} ${bld.code}: ` + mes[503].msg + ` (${obj.val.name})`
+	if (obj.val) title = `${bld.name} ${bld.code}: ` + mes[503].msg + ` (${obj.val.name})`
 	return {
 		title,
-		value: obj.code ?? obj.val.code,
+		value: obj.code ?? obj?.val?.code,
 		type: 'product',
 	}
 }

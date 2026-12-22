@@ -1,11 +1,9 @@
 import { useState, useEffect } from 'react';
 import useInputStore from '@src/entities/store/input';
-import useModalStore from '@src/entities/store/modal';
 import useOutputStore from '@src/entities/store/output';
 import Button from '@src/shared/ui/button/btn';
 import style from './style.module.css';
 import { runTime } from '@src/shared/tool/time';
-import InputSelect from '@src/shared/ui/select_input';
 import Select from '@src/shared/ui/select';
 import useEquipStore from '@src/entities/store/equipment';
 import { sAutomode, sProduct } from '@src/shared/api/socket/emit';
@@ -51,12 +49,11 @@ function TurnOn({ idB, closeModal, refDialog }) {
   useEffect(() => {
     setAmode(am);
   }, [am]);
-
   return (
     <div className={style.container}>
       <h2 className={style.header}>Включить склад {bCard?.name}?</h2>
       <div className={style.subheader}>
-        <span>Продукт: {bCard?.product?.name}</span>
+        <span>Продукт: {bCard?.product?.name ?? 'Не выбран'}</span>
         <span>·</span>
         <span>Режим: {dictAm?.[am] ?? am}</span>
         <span>·</span>
@@ -68,7 +65,7 @@ function TurnOn({ idB, closeModal, refDialog }) {
       <span className={style.text}>Выберите продукт склада</span>
       <Select
         cls={style.product}
-        value={bCard?.product}
+        value={bCard?.product ?? 'Не выбран'}
         setValue={(p) => {
           // Зафиксировать продукт для передачи на сервер
           setPrd(p);
