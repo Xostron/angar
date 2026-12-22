@@ -3,6 +3,7 @@
   display: flex;
   background-color: var(--c-grey-lighter);
   padding: 24px;
+  padding-bottom: 20px;
   gap: 24px;
   /* height: calc(100% - 84px); */
   height: 100%;
