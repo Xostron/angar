@@ -63,7 +63,6 @@ function positionVlv(obj) {
 function fnResult(data, key) {
 	if (!data) return
 	for (const idB in data) {
-		store ??= {}
 		store.retain ??= {}
 		store.retain[idB] ??= {}
 		store.retain[idB][key] = data?.[idB]
