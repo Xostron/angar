@@ -23,13 +23,27 @@ const api = require('@tool/api');
 // Допустимые режимы запуска PC (поле mode файла data/config.json)
 const MODES = ['PROD', 'DEV', 'READ'];
 
+/**
+ * Единая обработка ошибки запроса angar service:
+ * печатает ошибку в лог и отвечает 400 с текстом ошибки.
+ * @param {String} action Имя действия (для лога)
+ * @param {Object} res Ответ Express
+ * @param {*} error Ошибка
+ * @param {Number} [status] Код ответа (по умолчанию 400)
+ */
+function fail(action, res, error, status = 400) {
+	console.error(`[angar/service] ${action} error:`, error);
+	const message = error?.message ?? error?.toString?.() ?? String(error);
+	if (!res.headersSent) res.status(status).json({ error: message });
+}
+
 // Настройки PC (code, mode, socket) из data/config.json
 function getConfig() {
 	return (req, res) => {
 		try {
 			res.json({ ...data.config });
 		} catch (error) {
-			res.status(400).json({ error: error.toString() });
+			fail('getConfig', res, error);
 		}
 	};
 }
@@ -76,7 +90,7 @@ function setConfig() {
 				init: pcInit,
 			});
 		} catch (error) {
-			res.status(400).json({ error: error.toString() });
+			fail('setConfig', res, error);
 		}
 	};
 }
@@ -90,7 +104,7 @@ function setPcCode() {
 			const result = await changeCode(value);
 			res.json({ result: 'ok', ...result, config: { ...data.config } });
 		} catch (error) {
-			res.status(400).json({ error: error.toString() });
+			fail('setPcCode', res, error);
 		}
 	};
 }
@@ -100,10 +114,7 @@ function pm2Log() {
 	return (req, res) => {
 		logs_pm2(req.query?.lines)
 			.then((r) => res.json({ ...r, date: new Date() }))
-			.catch((err) => {
-				console.log('pm2Log', err);
-				res.status(400).json({ error: err.message || err.toString() });
-			});
+			.catch((err) => fail('pm2Log', res, err));
 	};
 }
 
@@ -112,7 +123,7 @@ function statInfo() {
 		statistic
 			.info()
 			.then((r) => res.json(r))
-			.catch((err) => res.status(400).json({ txt: err.toString() }));
+			.catch((err) => fail('service', res, err));
 	};
 }
 
@@ -121,7 +132,7 @@ function statClear() {
 		statistic
 			.clear()
 			.then((r) => res.json(r))
-			.catch((err) => res.status(400).json({ txt: err.toString() }));
+			.catch((err) => fail('service', res, err));
 	};
 }
 
@@ -129,7 +140,7 @@ function net_info() {
 	return (req, res) => {
 		get_net_info()
 			.then((r) => res.json(r))
-			.catch((err) => res.status(400).json({ txt: err.toString() }));
+			.catch((err) => fail('service', res, err));
 	};
 }
 
@@ -137,7 +148,7 @@ function reload() {
 	return (req, res) => {
 		reboot()
 			.then((r) => res.json(r))
-			.catch((err) => res.status(400).json({ error: err.toString() }));
+			.catch((err) => fail('service', res, err));
 	};
 }
 
@@ -145,7 +156,7 @@ function shutdown() {
 	return (req, res) => {
 		_shutdown()
 			.then((r) => res.json(r))
-			.catch((err) => res.status(400).json({ error: err.toString() }));
+			.catch((err) => fail('service', res, err));
 	};
 }
 
@@ -153,7 +164,7 @@ function upt_soft() {
 	return (req, res) => {
 		update()
 			.then((r) => res.json(r))
-			.catch((err) => res.status(400).json({ error: err.toString() }));
+			.catch((err) => fail('service', res, err));
 	};
 }
 
@@ -162,10 +173,7 @@ function pm2_cmd() {
 		const { code } = req.params;
 		pm2(code)
 			.then((r) => res.json(r))
-			.catch((err) => {
-				console.log('pm2_cmd', err);
-				res.status(400).json({ error: err.toString() });
-			});
+			.catch((err) => fail('pm2_cmd', res, err));
 	};
 }
 
@@ -176,8 +184,7 @@ function set_ip() {
 			const r = set_new_ip(ip);
 			res.json(r);
 		} catch (err) {
-			console.log('set_ip', err);
-			res.status(400).json({ error: err.toString() });
+			fail('set_ip', res, err);
 		}
 	};
 }
@@ -186,7 +193,7 @@ function build() {
 	return (req, res) => {
 		rebuild()
 			.then((r) => res.json(r))
-			.catch((err) => res.status(400).json({ error: err.toString() }));
+			.catch((err) => fail('service', res, err));
 	};
 }
 
@@ -198,7 +205,7 @@ function autoLogin() {
 		}
 		auto_login(flag === true || flag === 'true')
 			.then((r) => res.json(r))
-			.catch((err) => res.status(400).json({ error: err.toString() }));
+			.catch((err) => fail('service', res, err));
 	};
 }
 
@@ -206,7 +213,7 @@ function reload_netmanager() {
 	return (req, res) => {
 		reload_net()
 			.then((r) => res.json(r))
-			.catch((err) => res.status(400).json({ error: err.toString() }));
+			.catch((err) => fail('service', res, err));
 	};
 }
 
@@ -218,10 +225,7 @@ function wifi_list() {
 				console.log('r', result);
 				res.json({ result });
 			})
-			.catch((err) => {
-				console.error('wifi_list error:', err);
-				res.status(400).json({ error: err.toString() });
-			});
+			.catch((err) => fail('wifi_list', res, err));
 	};
 }
 
@@ -241,14 +245,11 @@ function wifi_connect() {
 				if (r.success) {
 					res.json(r);
 				} else {
+					console.error('[angar/service] wifi_connect error:', r.message);
 					res.status(400).json({ error: r.message });
 				}
 			})
-			.catch((err) => {
-				console.log('wifi_connect error:', err);
-				const errorMessage = err.message || err.toString();
-				res.status(400).json({ error: errorMessage });
-			});
+			.catch((err) => fail('wifi_connect', res, err));
 	};
 }
 
@@ -257,7 +258,7 @@ function disconnect_wifi() {
 		network
 			.disconnect_wifi()
 			.then((r) => res.json(r))
-			.catch((err) => res.status(400).json({ error: err.toString() }));
+			.catch((err) => fail('service', res, err));
 	};
 }
 
@@ -267,7 +268,7 @@ function switching() {
 		network
 			.switching(type, state)
 			.then((r) => res.json(r))
-			.catch((err) => res.status(400).json({ error: err.toString() }));
+			.catch((err) => fail('service', res, err));
 	};
 }
 
@@ -275,7 +276,7 @@ function eth_info() {
 	return (req, res) => {
 		eth.info()
 			.then((r) => res.json(r))
-			.catch((err) => res.status(400).json({ error: err.toString() }));
+			.catch((err) => fail('service', res, err));
 	};
 }
 
@@ -283,7 +284,7 @@ function eth_manager() {
 	return (req, res) => {
 		eth.manager(req.body)
 			.then((r) => res.json(r))
-			.catch((err) => res.status(400).json({ error: err.toString() }));
+			.catch((err) => fail('service', res, err));
 	};
 }
 
@@ -296,7 +297,7 @@ function ping() {
 		_ping
 			.ping(list)
 			.then((r) => res.json(r))
-			.catch((err) => res.status(400).json({ error: err.toString() }));
+			.catch((err) => fail('service', res, err));
 	};
 }
 
@@ -306,7 +307,12 @@ function file() {
 		const f = req?.files?.file;
 		if (!f) return res.status(400).json({ error: 'Нет файла' });
 		// Прочитали файл
-		const ff = await fsp.readFile(f.tempFilePath, { encoding: 'utf8' });
+		let ff;
+		try {
+			ff = await fsp.readFile(f.tempFilePath, { encoding: 'utf8' });
+		} catch (error) {
+			return fail('file', res, error);
+		}
 		if (!ff) return res.status(404).json({ error: 'Файл пуст' });
 		// Дисериализуем и сохраняем в root/data
 		try {
@@ -320,7 +326,7 @@ function file() {
 			console.log(99011, 'Конфигурация из файла успешно установлена!');
 			res.status(200).json({ result: 'ok' });
 		} catch (error) {
-			res.status(409).json({ error: error.toString() });
+			fail('file', res, error, 409);
 		}
 	};
 }
@@ -329,7 +335,7 @@ function sync_time() {
 	return (req, res) => {
 		time.sync()
 			.then((r) => res.json(r))
-			.catch((err) => res.status(400).json({ error: err.toString() }));
+			.catch((err) => fail('service', res, err));
 	};
 }
 
@@ -337,7 +343,7 @@ function set_time() {
 	return (req, res) => {
 		time.set(req.body.dt)
 			.then((r) => res.json(r))
-			.catch((err) => res.status(400).json({ error: err.toString() }));
+			.catch((err) => fail('service', res, err));
 	};
 }
 
@@ -354,7 +360,7 @@ function timezoneInfo() {
 					zones,
 				});
 			})
-			.catch((err) => res.status(400).json({ error: err.toString() }));
+			.catch((err) => fail('service', res, err));
 	};
 }
 
@@ -364,9 +370,7 @@ function timezoneSet() {
 		time
 			.setZone(req.body?.zone)
 			.then((r) => res.json({ result: 'ok', ...r }))
-			.catch((err) =>
-				res.status(400).json({ error: err.message || err.toString() }),
-			);
+			.catch((err) => fail('timezoneSet', res, err));
 	};
 }
 
@@ -374,7 +378,7 @@ function close_chrom() {
 	return (req, res) => {
 		_close_chrom()
 			.then((r) => res.json(r))
-			.catch((err) => res.status(400).json({ error: err.toString() }));
+			.catch((err) => fail('service', res, err));
 	};
 }
 
@@ -387,10 +391,7 @@ function saveSettings() {
 		};
 		api(config)
 			.then((r) => res.status(200).json({ result: 'ok' }))
-			.catch((err) => {
-				console.error('service/saveSettings error:', err);
-				res.status(400).json({ error: err.toString() });
-			});
+			.catch((err) => fail('saveSettings', res, err));
 	};
 }
 
@@ -409,10 +410,7 @@ function getSettings() {
 				data.retain = JSON.parse(r.data.retain);
 				res.status(200).json({ result: 'ok' });
 			})
-			.catch((err) => {
-				console.error('service/getSettings error:', err);
-				res.status(400).json({ error: err.toString() });
-			});
+			.catch((err) => fail('getSettings', res, err));
 	};
 }
 

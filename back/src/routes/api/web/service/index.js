@@ -36,6 +36,9 @@ const {
 
 function service(router) {
 	const serviceRouter = express.Router(); // api/web/service
+	// Логирование ошибок любого запроса service: если ответ содержит ошибку
+	// (статус >= 400 либо поле error/txt), печатаем её в лог.
+	serviceRouter.use(errorLog);
 	router.use('/service', serviceRouter);
 	// Текущий IP и Mac-адрес
 	serviceRouter.get('/net_info', net_info());
@@ -149,6 +152,30 @@ function service(router) {
 	serviceRouter.get('/settings', log('config', 'Загрузка настроек с сервера'), getSettings());
 	// Закрытие браузера
 	serviceRouter.get('/close_chrom', log('pc', 'Закрытие браузера'), close_chrom());
+}
+
+/**
+ * Middleware логирования ошибок service-запроса.
+ * Оборачивает res.json и печатает в лог ошибку, если ответ её содержит
+ * (статус >= 400 либо поля error/txt). Охватывает все маршруты /api/web/service.
+ * @param {Object} req Запрос
+ * @param {Object} res Ответ
+ * @param {Function} next Следующий обработчик
+ */
+function errorLog(req, res, next) {
+	const json = res.json.bind(res);
+	res.json = (body) => {
+		const status = res.statusCode;
+		const error = body?.error ?? body?.txt;
+		if (status >= 400 || error) {
+			console.error(
+				`[angar/service] ${req.method} ${req.originalUrl} -> ${status}:`,
+				error ?? body,
+			);
+		}
+		return json(body);
+	};
+	next();
 }
 
 /**

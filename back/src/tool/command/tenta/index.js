@@ -47,6 +47,7 @@ function normalize(error) {
 async function run(code, data = {}, opts = {}) {
 	const key = ALIAS[code] ?? code
 	const params = data ?? {}
+	if (key === 'read') return require('@tool/command/read')(params)
 	const svc = own(service, key)
 	const cmd = own(def, key)
 

@@ -111,7 +111,8 @@ module.exports = async function command(payload, ack) {
 		// Команды, меняющие настройки: сразу передаём состояние по сокету
 		// (команда получена по сокету); сервисные команды состояние не меняют
 		const name = run.ALIAS[code] ?? code
-		const isService = Object.prototype.hasOwnProperty.call(service, name)
+		const isService =
+			Object.prototype.hasOwnProperty.call(service, name) || name === 'read'
 		if (isService) return
 
 		const state = require('@tool/state/client')

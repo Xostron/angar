@@ -68,6 +68,8 @@ async function init() {
 		// Формирование рамы для клиента и отправка на web
 		const data = await equipment();
 		cEquip(data);
+		// После инициализации передаём retain на Tenta, чтобы таблица retain не была пустой
+		await pushRetain();
 		return {
 			ok: true,
 			code: result.pc?.code ? String(result.pc.code) : code,
@@ -86,6 +88,26 @@ function writeConfig(result) {
 	transformF(result.factory, factoryDir);
 	// Первичные данные retain
 	initRetain(result);
+}
+
+/**
+ * Передача локального retain на Tenta (POST angar/retain).
+ * Вызывается после инициализации, чтобы данные не терялись при старте.
+ * Ошибки не прерывают init: сокет/HTTP к Tenta могут быть ещё не готовы.
+ *
+ * @returns {Promise<void>}
+ */
+async function pushRetain() {
+	try {
+		await api({
+			method: 'POST',
+			url: 'angar/retain',
+			data: { retain: JSON.stringify(store.retain ?? {}) },
+		});
+		console.log('\x1b[32m%s\x1b[0m', 'retain передан на Tenta');
+	} catch (error) {
+		console.warn('Не удалось передать retain на Tenta:', error?.message ?? error);
+	}
 }
 
 module.exports = { init, writeConfig, ident };

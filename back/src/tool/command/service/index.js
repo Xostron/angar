@@ -17,7 +17,8 @@ const screenshot = require('@socket/client/screen');
 const api = require('@tool/api');
 const { init: initConfig } = require('@tool/init');
 const setCode = require('@tool/init/set_code');
-const { data: store } = require('@store');
+const { data: store, dataDir } = require('@store');
+const { readOne, writeSync } = require('@tool/json');
 
 // Флаг из команды: true/false, 1/0, on/off
 function bool(value, def = false) {
@@ -137,16 +138,20 @@ const service = {
 
 /**
  * Обновление погоды в store (данные приходят от Tenta по сокету либо HTTP).
- * Веб-карточка склада читает store.data.weather, поэтому обновляем его в рантайме.
+ * Главный цикл каждый проход читает data/weather.json (readAll -> obj.data.weather),
+ * поэтому свежие данные сразу попадают в карточку склада и в расчёт датчиков.
  * @param {Object} data Данные погоды { temp, humidity, weather, code, forecast, update }
  * @returns {Object} { result: 'ok' }
  */
-function weather(data) {
+async function weather(data) {
 	if (!data || typeof data !== 'object')
 		throw new Error('Не переданы данные погоды');
 
-	// Аккумулятор погоды в store (инициализируется при старте из data.js)
-	store.data.weather = {
+	const doc = await readOne('weather');
+
+	// Сохраняем поля, которых нет в команде (latitude/longitude/forecast_raw)
+	const next = {
+		...(doc && typeof doc === 'object' && !Array.isArray(doc) ? doc : {}),
 		temp: data.temp ?? null,
 		humidity: data.humidity ?? null,
 		weather: data.weather ?? '',
@@ -154,6 +159,13 @@ function weather(data) {
 		forecast: Array.isArray(data.forecast) ? data.forecast : [],
 		update: data.update ?? new Date().toISOString(),
 	};
+
+	// writeSync иначе пишет только каждый 10-й цикл
+	writeSync({ weather: next }, dataDir, null, true);
+
+	// Аккумулятор погоды в store (может быть не инициализирован)
+	store.data ??= {};
+	store.data.weather = next;
 
 	return { result: 'ok' };
 }
