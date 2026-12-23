@@ -1,0 +1,106 @@
+.container {
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.label {
+  color: var(--c-grey);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.value {
+  font-weight: 500;
+  color: var(--c-navy);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.mono {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 12px;
+}
+
+.ok {
+  color: var(--c-green);
+  font-weight: 600;
+}
+
+.err {
+  color: var(--c-red);
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--c-grey);
+}
+
+.ifaces {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.iface {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background-color: var(--c-grey-lighter);
+}
+
+.ifaceHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--c-navy);
+}
+
+.state {
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--c-grey);
+  margin-left: auto;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.dotUp {
+  background-color: var(--c-green);
+}
+
+.dotDown {
+  background-color: var(--c-grey-light);
+}
+
+.mac {
+  color: var(--c-grey);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.ip {
+  color: var(--c-navy);
+  font-size: 12px;
+  line-height: 16px;
+}

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import Button from '@src/shared/ui/button/btn';
 import { notification } from '@src/shared/ui/notification';
-import useServiceStore from '@src/entities/store/service';
 import useEquipStore from '@src/entities/store/equipment';
 import { get, post } from '@src/providers/api/service';
 import style from '../../style.module.css';
@@ -9,10 +8,9 @@ import style from '../../style.module.css';
 /**
  * Раздел «Управление PC»: перезагрузка/выключение терминала, синхронизация
  * времени, установка часового пояса, закрытие браузера-киоска.
- * Все команды адресно на выбранный терминал (req_ip).
+ * Запросы идут на тот же origin (страница открыта на самом PC).
  */
 export default function Pc() {
-  const reqIp = useServiceStore((s) => s.req_ip);
   const apiInfo = useEquipStore((s) => s.apiInfo);
   const current = apiInfo?.timezone || '';
 
@@ -30,9 +28,9 @@ export default function Pc() {
     return [...groups.entries()];
   }, [zones]);
 
-  const run = (code, okText, data) => {
+  const run = (code, okText) => {
     setBusy(true);
-    return (data === undefined ? get(code, reqIp) : post(code, data, reqIp))
+    return get(code)
       .then(() => notification.success(okText))
       .catch((e) =>
         notification.error(e.message || `Ошибка: ${code}`, { errorId: e.id }),
@@ -41,7 +39,7 @@ export default function Pc() {
   };
 
   const fetchZones = () => {
-    get('timezone', reqIp)
+    get('timezone')
       .then((o) => {
         const list = Array.isArray(o?.zones) ? o.zones : [];
         const cur = o?.current || current;
@@ -65,11 +63,9 @@ export default function Pc() {
     if (zone === current)
       return notification.warning('Этот часовой пояс уже установлен');
     setBusy(true);
-    post('timezone', { zone }, reqIp)
+    post('timezone', { zone })
       .then((o) =>
-        notification.success(
-          `Часовой пояс установлен: ${o?.zone || zone}`,
-        ),
+        notification.success(`Часовой пояс установлен: ${o?.zone || zone}`),
       )
       .catch((e) =>
         notification.error(

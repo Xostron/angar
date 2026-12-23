@@ -5,3 +5,25 @@
   padding: 0;
   width: 100%;
 }
+
+/* Сайдбар: Outdoor сверху, системная информация прижата к низу */
+.side {
+  width: 345px;
+  max-width: 345px;
+  height: 100%;
+  background-color: var(--c-white);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.top {
+  flex: 1 1 auto;
+  overflow-y: auto;
+}
+
+.bottom {
+  flex: 0 0 auto;
+  margin-top: auto;
+  border-top: 1px solid var(--c-grey-light);
+}

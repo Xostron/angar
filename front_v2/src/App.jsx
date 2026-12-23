@@ -4,6 +4,7 @@ import Footer from './widgets/footer';
 import './App.css';
 import ModalManager from './widgets/modals/modal_manager';
 import NotificationContainer from './shared/ui/notification';
+import HistoryBar from './widgets/history_bar';
 
 const App = () => {
   return (
@@ -15,6 +16,7 @@ const App = () => {
       <Footer />
       <ModalManager />
       <NotificationContainer />
+      <HistoryBar />
     </main>
   );
 };

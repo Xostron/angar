@@ -2,29 +2,28 @@ import { useEffect } from 'react';
 import Button from '@src/shared/ui/button/btn';
 import { notification } from '@src/shared/ui/notification';
 import useServiceStore from '@src/entities/store/service';
-import { get, post } from '@src/providers/api/service';
+import { get } from '@src/providers/api/service';
 import style from '../../style.module.css';
 
 /**
- * Раздел «Настройки сети»: список интерфейсов, COM-порты, перезагрузка сети,
- * проверка связи. Все запросы идут адресно на выбранный терминал (req_ip).
+ * Раздел «Настройки сети»: список интерфейсов, COM-порты, перезагрузка сети.
+ * Запросы идут на тот же origin (страница открыта на самом PC).
  */
 export default function Network() {
   const info = useServiceStore((s) => s.info);
   const ttyS = useServiceStore((s) => s.ttyS);
-  const reqIp = useServiceStore((s) => s.req_ip);
   const fetchNetInfo = useServiceStore((s) => s.fetchNetInfo);
 
   useEffect(() => {
-    fetchNetInfo(reqIp).catch(() => {});
+    fetchNetInfo(true).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const onReloadNet = () => {
-    get('reload_net', reqIp)
+    get('reload_net')
       .then(() => {
         notification.success('Перезагрузка сети запущена');
-        fetchNetInfo(reqIp).catch(() => {});
+        fetchNetInfo(true).catch(() => {});
       })
       .catch((e) =>
         notification.error(e.message || 'Ошибка перезагрузки сети', {
@@ -37,7 +36,7 @@ export default function Network() {
     <div className={style.card}>
       <div className={style.title}>Настройка сети</div>
       <div className={style.row}>
-        <Button label="Обновить список" onClick={() => fetchNetInfo(reqIp)} />
+        <Button label="Обновить список" onClick={() => fetchNetInfo()} />
         <Button label="Перезагрузка сети" onClick={onReloadNet} />
       </div>
 

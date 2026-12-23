@@ -5,20 +5,18 @@ import useInputStore from '@src/entities/store/input';
 import { useParams } from 'react-router-dom';
 
 /**
- *
+ * Сайдбар с уличными датчиками.
  * @param {object} props
- * @param {boolean} props.onOut true - отображать уличные дачтики
+ * @param {boolean} props.onOut true - отображать уличные датчики
  * @returns
  */
-const Outdoor = ({ onOut=true }) => {
+const Outdoor = ({ onOut = true }) => {
   const { buildingId: idB } = useParams();
   const bSide = useInputStore((s) => s?.input?.bSide);
   const typeBld = useInputStore((s) => s?.input?.bCard?.[idB]?.type);
 
   if (!bSide || typeBld == 'cold' || !onOut)
-    return (
-      <aside className={style.container} style={{ height: '390px' }}></aside>
-    );
+    return <aside className={style.container} style={{ height: '390px' }}></aside>;
 
   return (
     <aside className={style.container}>

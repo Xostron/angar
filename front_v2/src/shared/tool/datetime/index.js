@@ -97,4 +97,60 @@ function pcFromInput(value) {
 	return Date.UTC(y, mo - 1, d, h, mi, s, msec) - shift;
 }
 
-export { pcNow, pcOffsetMin, pcParts, pcDateTime, pcDayStr, pcFromInput };
+/**
+ * Дата PC: ДД.ММ.ГГГГ
+ * @param {Date|number|string} ts
+ * @returns {string}
+ */
+function pcDate(ts) {
+	const p = pcParts(ts);
+	return p ? `${pad2(p.d)}.${pad2(p.mo)}.${p.y}` : '—';
+}
+
+/**
+ * Время PC: ЧЧ:ММ
+ * @param {Date|number|string} ts
+ * @returns {string}
+ */
+function pcTime(ts) {
+	const p = pcParts(ts);
+	return p ? `${pad2(p.h)}:${pad2(p.mi)}` : '—';
+}
+
+/**
+ * Начало часа (мс) в зоне PC для указанного момента.
+ * @param {Date|number|string} ts
+ * @returns {number|null}
+ */
+function pcHourStart(ts) {
+	const p = pcParts(ts);
+	if (!p) return null;
+	const shift = pcShiftMs();
+	if (shift === null)
+		return new Date(p.y, p.mo - 1, p.d, p.h, 0, 0, 0).getTime();
+	return Date.UTC(p.y, p.mo - 1, p.d, p.h, 0, 0, 0) - shift;
+}
+
+/**
+ * Значение для input[type=datetime-local] по времени PC: ГГГГ-ММ-ДДТЧЧ:ММ
+ * @param {Date|number|string} ts
+ * @returns {string}
+ */
+function pcInput(ts) {
+	const p = pcParts(ts);
+	return p ? `${p.y}-${pad2(p.mo)}-${pad2(p.d)}T${pad2(p.h)}:${pad2(p.mi)}` : '';
+}
+
+export {
+	pcNow,
+	pcOffsetMin,
+	pcParts,
+	pcDateTime,
+	pcDayStr,
+	pcFromInput,
+	pcDate,
+	pcTime,
+	pcHourStart,
+	pcInput,
+	pad2,
+};

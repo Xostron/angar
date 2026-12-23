@@ -1,28 +1,27 @@
 import api from '../config';
-import useServiceStore from '@src/entities/store/service';
-import { pcApi, host } from '@src/entities/store/uri';
 
 /**
- * IP терминала для запроса service-эндпоинта.
- * Приоритет: явно переданный ip -> выбранный на странице (req_ip) -> адрес PC
- * (dev -> тестовый IP, prod -> текущий хост).
- * @param {string} [ip]
- * @returns {string}
+ * Формирование ошибки API для логов и UI.
+ * @param {Object} error Ошибка axios
+ * @param {string} endpoint Эндпоинт
+ * @returns {Object} Форматированная ошибка
  */
-function getReqIp(ip) {
-	return ip || useServiceStore.getState().req_ip || host;
-}
-
-// Функция для обработки и форматирования ошибок API
 function formatApiError(error, endpoint) {
 	const timestamp = new Date().toISOString();
 	const errorId =
 		Date.now().toString(36) + Math.random().toString(36).substr(2);
 
+	// Реальный адрес запроса: без него 404 (неверный маршрут/reverse-proxy)
+	// не отличить от недоступного backend (502/network error).
+	const method = (error.config?.method || 'get').toUpperCase();
+	const url = `${error.config?.baseURL || ''}${error.config?.url || endpoint}`;
+
 	let formattedError = {
 		id: errorId,
 		timestamp,
 		endpoint,
+		method,
+		url,
 		message: 'Неизвестная ошибка',
 		type: 'UNKNOWN_ERROR',
 		status: null,
@@ -43,13 +42,14 @@ function formatApiError(error, endpoint) {
 
 		switch (error.response.status) {
 			case 400:
-				formattedError.message = 'Неверный запрос к серверу';
+				formattedError.message =
+					error.response.data?.error || 'Неверный запрос к серверу';
 				break;
 			case 401:
 				formattedError.message = 'Необходима авторизация';
 				break;
 			case 403:
-				formattedError.message = 'Доступ запрещен';
+				formattedError.message = 'Доступ запрещён';
 				break;
 			case 404:
 				formattedError.message = 'Ресурс не найден';
@@ -64,22 +64,19 @@ function formatApiError(error, endpoint) {
 				formattedError.message = 'Сервис временно недоступен';
 				break;
 		}
-	} else if (error.request) {
-		// Запрос был отправлен, но ответ не получен
-		formattedError = {
-			...formattedError,
-			type: 'NETWORK_ERROR',
-			message:
-				'Ошибка сети или сервер недоступен ' + error.request?.url ||
-				error.request?.config?.url ||
-				'',
-		};
-	} else if (error.code === 'ECONNABORTED') {
-		// Таймаут запроса
+	} else if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
+		// Таймаут (проверяем код ДО ветки error.request)
 		formattedError = {
 			...formattedError,
 			type: 'TIMEOUT_ERROR',
-			message: 'Превышено время ожидания ответа от сервера',
+			message: `Превышено время ожидания ответа: ${method} ${url}`,
+		};
+	} else if (error.request) {
+		// Запрос отправлен, но ответ не получен
+		formattedError = {
+			...formattedError,
+			type: 'NETWORK_ERROR',
+			message: `Ошибка сети или сервер недоступен: ${method} ${url}`,
 		};
 	} else {
 		// Ошибка настройки запроса
@@ -90,19 +87,24 @@ function formatApiError(error, endpoint) {
 		};
 	}
 
-	console.error(`API Error [${errorId}] ${endpoint}:`, formattedError);
+	console.error(`API Error [${errorId}] ${method} ${url}:`, formattedError);
 	return formattedError;
 }
 
-function get(code, ip) {
-	const resolvedIp = getReqIp(ip);
+/**
+ * GET-запрос к service-эндпоинту Angar.
+ * baseURL берётся из общего api (тот же origin, что и страница) —
+ * страница «Сервис» открыта на самом PC, отдельный IP не нужен.
+ * @param {string} code Код эндпоинта (например net_info)
+ * @returns {Promise<*>}
+ */
+function get(code) {
 	return new Promise((resolve, reject) => {
 		const endpoint = `web/service/${code}`;
 		const config = {
 			method: 'GET',
 			maxBodyLength: Infinity,
 			url: endpoint,
-			baseURL: pcApi(resolvedIp),
 			headers: {
 				'Content-Type': 'application/json',
 				'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -124,15 +126,18 @@ function get(code, ip) {
 	});
 }
 
-function del(code, ip) {
-	const resolvedIp = getReqIp(ip);
+/**
+ * DELETE-запрос к service-эндпоинту.
+ * @param {string} code Код эндпоинта
+ * @returns {Promise<*>}
+ */
+function del(code) {
 	return new Promise((resolve, reject) => {
 		const endpoint = `web/service/${code}`;
 		const config = {
 			method: 'DELETE',
 			maxBodyLength: Infinity,
 			url: endpoint,
-			baseURL: pcApi(resolvedIp),
 			headers: {
 				'Content-Type': 'application/json',
 				'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -154,15 +159,19 @@ function del(code, ip) {
 	});
 }
 
-function post(code, data, ip) {
-	const resolvedIp = getReqIp(ip);
+/**
+ * POST-запрос к service-эндпоинту.
+ * @param {string} code Код эндпоинта
+ * @param {*} data Данные
+ * @returns {Promise<*>}
+ */
+function post(code, data) {
 	return new Promise((resolve, reject) => {
 		const endpoint = `web/service/${code}`;
 		const config = {
 			method: 'POST',
 			maxBodyLength: Infinity,
 			url: endpoint,
-			baseURL: pcApi(resolvedIp),
 			headers: {
 				'Cache-Control': 'no-cache, no-store, must-revalidate',
 				Pragma: 'no-cache',
@@ -171,11 +180,9 @@ function post(code, data, ip) {
 			timeout: 10000,
 			data,
 		};
-		console.log('post', code, data, resolvedIp);
-		// Для обычных данных
+		// Для обычных данных - JSON, для файлов - multipart
 		if (code !== 'file')
 			config.headers['Content-Type'] = 'application/json';
-		// Для файлов
 		else config.headers['Content-Type'] = 'multipart/form-data';
 		api(config)
 			.then((r) => {
@@ -183,7 +190,6 @@ function post(code, data, ip) {
 				resolve(r.data);
 			})
 			.catch((error) => {
-				console.log('post error', error);
 				const formattedError = formatApiError(error, endpoint);
 				reject(formattedError);
 			});

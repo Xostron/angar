@@ -256,3 +256,18 @@
   margin-bottom: 12px;
 }
 
+
+/* Карточка на всю доступную высоту (например, терминал лога) */
+.cardGrow {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+/* Терминал растягивается на остаток высоты карточки */
+.terminalGrow {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 200px;
+}
+

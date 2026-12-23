@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import Button from '@src/shared/ui/button/btn';
+import Switch from '@src/shared/ui/button/switch';
 import { notification } from '@src/shared/ui/notification';
-import useServiceStore from '@src/entities/store/service';
 import useEquipStore from '@src/entities/store/equipment';
 import useSocketStore from '@src/entities/store/socket';
 import { get, post, del } from '@src/providers/api/service';
+import { pcDateTime } from '@src/shared/tool/datetime';
 import style from '../../style.module.css';
 
 // Режимы запуска PC (поле mode файла data/config.json)
@@ -17,9 +18,9 @@ const MODES = [
 /**
  * Раздел «Настройка PC»: код/режим/сокет, конфигурация оборудования,
  * сохранение настроек на сервере, информация о сервере.
+ * Запросы идут на тот же origin (страница открыта на самом PC).
  */
 export default function Config() {
-  const reqIp = useServiceStore((s) => s.req_ip);
   const apiInfo = useEquipStore((s) => s.apiInfo);
   const socketOn = useSocketStore((s) => s.on);
 
@@ -32,7 +33,7 @@ export default function Config() {
 
   const fetchConfig = () => {
     setLoading(true);
-    get('config', reqIp)
+    get('config')
       .then((o) => {
         setCode(o?.code ?? '');
         setMode(MODES.some((el) => el.code === o?.mode) ? o.mode : MODES[0].code);
@@ -48,7 +49,7 @@ export default function Config() {
 
   useEffect(() => {
     fetchConfig();
-    get('stat', reqIp)
+    get('stat')
       .then(setStat)
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -57,7 +58,7 @@ export default function Config() {
   const onSaveConfig = () => {
     if (!code) return notification.warning('Укажите код склада');
     setLoading(true);
-    post('config', { code, mode, socket }, reqIp)
+    post('config', { code, mode, socket })
       .then((o) => {
         setCode(o?.config?.code ?? code);
         setMode(o?.config?.mode ?? mode);
@@ -76,7 +77,7 @@ export default function Config() {
     if (!file) return notification.error('Файл не выбран');
     const formData = new FormData();
     formData.append('file', file);
-    post('file', formData, reqIp)
+    post('file', formData)
       .then(() => notification.success('Конфигурация оборудования установлена'))
       .catch((e) =>
         notification.error(
@@ -87,7 +88,7 @@ export default function Config() {
   };
 
   const onEquip = () => {
-    get('equipment', reqIp)
+    get('equipment')
       .then(() => notification.success('Конфигурация оборудования обновлена'))
       .catch((e) =>
         notification.error(
@@ -98,7 +99,7 @@ export default function Config() {
   };
 
   const onSaveSettings = () => {
-    post('settings', undefined, reqIp)
+    post('settings')
       .then(() => notification.success('Настройки сохранены на сервере'))
       .catch((e) =>
         notification.error(e.message || 'Ошибка сохранения настроек', {
@@ -108,7 +109,7 @@ export default function Config() {
   };
 
   const onGetSettings = () => {
-    get('settings', reqIp)
+    get('settings')
       .then(() => notification.success('Настройки получены с сервера'))
       .catch((e) =>
         notification.error(e.message || 'Ошибка получения настроек', {
@@ -118,7 +119,7 @@ export default function Config() {
   };
 
   const onClearStat = () => {
-    del('stat', reqIp)
+    del('stat')
       .then(() => {
         notification.success('Документы статистики удалены');
         setTimeout(() => window.location.reload(), 3000);
@@ -129,6 +130,10 @@ export default function Config() {
         }),
       );
   };
+
+  // Статус БД MongoDB (приходит в apiInfo.db)
+  const dbStatus = apiInfo?.db?.status;
+  const dbOk = dbStatus === 'active';
 
   return (
     <div className={style.card}>
@@ -158,6 +163,16 @@ export default function Config() {
           disabled={loading}
           onClick={onSaveConfig}
         />
+      </div>
+
+      <div className={style.row}>
+        <span style={{ minWidth: 160 }}>Соединение по socket.io:</span>
+        <Switch
+          value={socket}
+          setValue={() => setSocket((v) => !v)}
+          disabled={loading}
+        />
+        <span className={style.hint}>{socket ? 'Вкл' : 'Выкл'}</span>
       </div>
 
       <hr className={style.hr} />
@@ -213,6 +228,23 @@ export default function Config() {
             <td className={style.mono}>{apiInfo?.apiUri || '--'}</td>
           </tr>
           <tr>
+            <th>БД MongoDB</th>
+            <td>
+              {dbStatus ? (
+                <>
+                  <span className={dbOk ? style.ok : style.err}>
+                    {dbOk ? 'активна' : dbStatus}
+                  </span>
+                  {apiInfo?.db?.version ? (
+                    <span className={style.mono}> v{apiInfo.db.version}</span>
+                  ) : null}
+                </>
+              ) : (
+                '--'
+              )}
+            </td>
+          </tr>
+          <tr>
             <th>Сокет</th>
             <td>
               {socketOn === null ? (
@@ -242,9 +274,8 @@ export default function Config() {
           <tr>
             <th>Дата</th>
             <td>
-              {apiInfo?.date
-                ? new Date(apiInfo.date).toLocaleString()
-                : '--'}
+              {apiInfo?.date ? pcDateTime(apiInfo.date) : '--'}
+              {apiInfo?.timezone ? ` (${apiInfo.timezone})` : ''}
             </td>
           </tr>
         </tbody>

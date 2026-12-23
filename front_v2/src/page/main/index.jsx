@@ -1,7 +1,7 @@
 import useInputStore from '@src/entities/store/input';
 import ScrollGrid from '../../shared/ui/scroll_grid';
 import Outdoor from '../../widgets/outdoor';
-import Sidebar from '../../shared/ui/sidebar';
+import TerminalInfo from '../../widgets/outdoor/terminal_info';
 import Bcard from '@src/widgets/bcard';
 import style from './style.module.css';
 
@@ -13,9 +13,14 @@ const MainPage = () => {
 
   return (
     <main className={style.main}>
-      <Sidebar>
-        <Outdoor onOut={isCN} />
-      </Sidebar>
+      <aside className={style.side}>
+        <div className={style.top}>
+          <Outdoor onOut={isCN} />
+        </div>
+        <div className={style.bottom}>
+          <TerminalInfo />
+        </div>
+      </aside>
       <ScrollGrid size="bcard">
         {bCard &&
           Object.values(bCard).map((el) => <Bcard key={el?.idB} data={el} />)}

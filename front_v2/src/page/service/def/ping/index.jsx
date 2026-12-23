@@ -1,17 +1,15 @@
 import { useMemo, useState } from 'react';
 import Button from '@src/shared/ui/button/btn';
 import { notification } from '@src/shared/ui/notification';
-import useServiceStore from '@src/entities/store/service';
 import useEquipStore from '@src/entities/store/equipment';
 import { post } from '@src/providers/api/service';
 import style from '../../style.module.css';
 
 /**
  * Раздел «Проверка связи»: доступность устройств (модулей) по IP/домену.
- * Проверка выполняется адресно на выбранном терминале (req_ip).
+ * Проверка выполняется на текущем терминале (тот же origin).
  */
 export default function Ping() {
-  const reqIp = useServiceStore((s) => s.req_ip);
   const list = useEquipStore((s) => s.list) ?? [];
   const [status, setStatus] = useState({});
   const [custom, setCustom] = useState('');
@@ -50,7 +48,7 @@ export default function Ping() {
       arr.forEach((h) => (next[h] = { state: 'checking' }));
       return next;
     });
-    post('ping', { hosts: arr }, reqIp)
+    post('ping', { hosts: arr })
       .then((r) => {
         const results = Array.isArray(r) ? r : [];
         setStatus((s) => {
@@ -87,7 +85,6 @@ export default function Ping() {
     <div className={style.card}>
       <div className={style.title}>Проверка связи</div>
       <div className={style.row}>
-        <Button label="Проверить все" onClick={() => runCheck(allIps)} />
         <input
           className={style.input}
           value={custom}
@@ -95,6 +92,7 @@ export default function Ping() {
           placeholder="192.168.1.100 или example.com"
         />
         <Button label="Проверить" onClick={checkCustom} />
+        <Button label="Проверить все" onClick={() => runCheck(allIps)} />
       </div>
 
       {custom && status[custom.trim()] && (

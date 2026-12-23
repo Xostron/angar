@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Button from '@src/shared/ui/button/btn';
 import Switch from '@src/shared/ui/button/switch';
 import { notification } from '@src/shared/ui/notification';
-import useServiceStore from '@src/entities/store/service';
 import { get } from '@src/providers/api/service';
 import style from '../../style.module.css';
 
@@ -13,9 +12,9 @@ const PERIOD = 1000;
 
 /**
  * Раздел «Управление ПО»: обновление, pm2 restart/flush, лог PC (pm2 logs).
+ * Терминал занимает всю доступную высоту.
  */
 export default function Soft() {
-  const reqIp = useServiceStore((s) => s.req_ip);
   const [text, setText] = useState('');
   const [auto, setAuto] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -32,29 +31,25 @@ export default function Soft() {
     if (el) el.scrollTop = el.scrollHeight;
   };
 
-  const fetchLog = useCallback(
-    (scroll) => {
-      if (busy.current) return;
-      busy.current = true;
-      setLoading(true);
-      get(`log?lines=${LINES}`, reqIp)
-        .then((o) => {
-          setText(o?.log ?? '');
-          if (scroll) setTimeout(toBottom, 0);
-        })
-        .catch((e) => {
-          const message = e?.message || 'Ошибка получения лога PC';
-          setText(`[ошибка] ${message}`);
-          if (!autoRef.current)
-            notification.error(message, { errorId: e?.id });
-        })
-        .finally(() => {
-          busy.current = false;
-          setLoading(false);
-        });
-    },
-    [reqIp],
-  );
+  const fetchLog = useCallback((scroll) => {
+    if (busy.current) return;
+    busy.current = true;
+    setLoading(true);
+    get(`log?lines=${LINES}`)
+      .then((o) => {
+        setText(o?.log ?? '');
+        if (scroll) setTimeout(toBottom, 0);
+      })
+      .catch((e) => {
+        const message = e?.message || 'Ошибка получения лога PC';
+        setText(`[ошибка] ${message}`);
+        if (!autoRef.current) notification.error(message, { errorId: e?.id });
+      })
+      .finally(() => {
+        busy.current = false;
+        setLoading(false);
+      });
+  }, []);
 
   useEffect(() => {
     fetchLog(true);
@@ -67,7 +62,7 @@ export default function Soft() {
   }, [auto, fetchLog]);
 
   const run = (code, okText) => {
-    get(code, reqIp)
+    get(code)
       .then(() => notification.success(okText))
       .catch((e) =>
         notification.error(e.message || `Ошибка: ${code}`, { errorId: e.id }),
@@ -75,7 +70,7 @@ export default function Soft() {
   };
 
   return (
-    <div className={style.card}>
+    <div className={`${style.card} ${style.cardGrow}`}>
       <div className={style.title}>Управление ПО</div>
       <div className={style.row}>
         <Button
@@ -109,7 +104,7 @@ export default function Soft() {
         <Switch value={auto} setValue={() => setAuto((v) => !v)} />
         <span className={style.hint}>{auto ? 'Авто' : ''}</span>
       </div>
-      <pre className={style.terminal} ref={box}>
+      <pre className={`${style.terminal} ${style.terminalGrow}`} ref={box}>
         {text || 'Логи не получены'}
       </pre>
     </div>
