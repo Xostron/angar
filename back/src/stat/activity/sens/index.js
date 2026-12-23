@@ -39,7 +39,6 @@ function web(code, obj, oData) {
 			if (corr) title.push(`${sens?.name}: коррекция = ${corr}`)
 		}
 	}
-
 	return { title: title.length > 1 ? title.join('; ') : title.join(), bId }
 }
 

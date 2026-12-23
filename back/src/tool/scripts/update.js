@@ -20,12 +20,14 @@ function update() {
 
 		const cmdGit = [
 			'cd /home/tenta/apps',
-			'git config --global --add safe.directory /home/tenta/apps',
-			'git restore .',
+			// 'git config --global --add safe.directory /home/tenta/apps',
+			// 'git restore .',
+			'git reset --hard HEAD && git clean -fd',
+			'git clean -fd',
 			'git pull',
 		].join(' && ');
 		const cmdBack = `${su} && cd /home/tenta/apps/back && npm install'`;
-		const cmdFront = `${su} && cd /home/tenta/apps/front && npm install && npm run build' && pkill chromium || true`;
+		const cmdFront = `${su} pkill chromium || true`;
 		const cmdPM2 = [
 			'nohup bash -c "pm2 start /home/tenta/apps/ecosystem/ecosystem.config.js  && pm2 save" > /dev/null 2>&1 &',
 		].join(' && ');
