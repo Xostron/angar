@@ -1,6 +1,6 @@
 {
-  "name": "front_v2",
-  "version": "1.0.0",
+  "name": "front",
+  "version": "9.0.0",
   "private": true,
   "type": "module",
   "scripts": {

@@ -4,6 +4,11 @@ import { pluginReact } from '@rsbuild/plugin-react';
 
 // Docs: https://rsbuild.rs/config/
 export default defineConfig({
+  output: {
+    distPath: {
+      root: 'build',
+    },
+  },
   html: {
     favicon: './public/favicon.svg',
     title: 'Ангар',

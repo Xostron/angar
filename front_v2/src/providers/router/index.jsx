@@ -9,6 +9,7 @@ import ReportPage from '../../page/report';
 import SettingsPage from '../../page/settings';
 import NotFoundPage from '../../page/not-found';
 import PageTest from '../../page/test';
+import ServicePage from '../../page/service';
 
 const router = createBrowserRouter([
   {
@@ -47,6 +48,11 @@ const router = createBrowserRouter([
         handle: { title: 'Настройки' },
       },
       { path: 'test', element: <PageTest />, handle: { title: 'Тест' } },
+      {
+        path: 'service/:type?',
+        element: <ServicePage />,
+        handle: { title: 'Сервис' },
+      },
       { path: '*', element: <NotFoundPage />, handle: { title: '' } },
     ],
   },

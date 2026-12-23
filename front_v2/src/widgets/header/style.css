@@ -8,6 +8,7 @@
   width: 345px;
   padding: 36px 0 0 32px;
   align-self: flex-start;
+  cursor: pointer;
 }
 
 .header__buildings {
@@ -25,6 +26,8 @@
   gap: 12px;
   justify-content: center;
   font-size: 18px;
+  cursor: pointer;
+  user-select: none;
 }
 
 .header__time-val {
@@ -34,3 +37,5 @@
 .header__date {
   color: var(--c-grey);
 }
+
+

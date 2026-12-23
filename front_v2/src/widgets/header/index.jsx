@@ -1,8 +1,15 @@
-import { useMatches, useParams } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useReducer } from 'react';
+import './style.css';
+import useAuthStore from '@src/entities/store/auth';
+import useModalStore from '@src/entities/store/modal';
+import { useLocation, useMatches, useParams, useNavigate } from 'react-router-dom';
 import useEquipStore from '@src/entities/store/equipment';
 import Login from './login';
-import './style.css';
+import useInputStore from '@src/entities/store/input';
+
+// Тройной клик по часам -> переход на страницу «Сервис»
+const CLICK = 3;
+const DELTA_MS = 1000;
 
 const MONTHS = [
   'января',
@@ -23,6 +30,8 @@ export default function Header() {
   const { buildingId: idB, type } = useParams();
   const [date] = useState(formatDate);
   const [time, setTime] = useState(formatTime);
+  const [click, dispatch] = useReducer(clickReducer, { count: 0 });
+  const navigate = useNavigate();
 
   const title = useTitle(type);
 
@@ -31,19 +40,59 @@ export default function Header() {
     return () => clearInterval(id);
   }, []);
 
+  // Тройной клик по часам -> страница «Сервис»
+  useEffect(() => {
+    if (click.ok) navigate('./service/1');
+  }, [click, navigate]);
+
   return (
     <header className="header">
-      <div className="header__logo">
+      <div className="header__logo" onClick={onReload} title="На главную">
         <img src="/icon/logo.svg" alt="Тента" width="104px" height="28px" />
       </div>
       <div className="header__buildings">{title}</div>
-      <div className="header__time">
+      <div className="header__time" onClick={dispatch} title="Сервис (3 клика)">
         <span className="header__date">{date}</span>
         <span className="header__time-val">{time}</span>
       </div>
       <Login />
     </header>
   );
+}
+
+/**
+ * Клик по логотипу: очистка кешей браузера и переход на главную с обходом кеша.
+ * Cache Storage (SW/Workbox) чистим явно; HTTP-кеш обходим параметром-меткой.
+ * @returns {Promise<void>}
+ */
+async function onReload() {
+  try {
+    if (typeof caches !== 'undefined') {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    }
+  } catch (e) {
+    console.warn('Не удалось очистить кеш:', e);
+  }
+  // Полная перезагрузка на главную с обходом кеша
+  const url = `/?_=${Date.now()}`;
+  window.location.replace(url);
+}
+
+/**
+ * Счётчик кликов по часам: 3 клика за 1000 мс -> ok=true.
+ * @param {Object} prev Предыдущее состояние
+ * @returns {Object} Текущее состояние
+ */
+function clickReducer(prev) {
+  if (!prev.count) prev.date = new Date();
+  prev.count++;
+  if (prev.count < CLICK) return prev;
+  const elapsed = new Date() - prev.date;
+  if (elapsed <= DELTA_MS) return { ...prev, ok: true };
+  prev.count = 0;
+  prev.date = undefined;
+  return prev;
 }
 
 function formatDate() {

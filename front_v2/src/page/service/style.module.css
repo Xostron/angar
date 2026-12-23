@@ -1,0 +1,258 @@
+/* Страница «Сервис»: управление терминалом PC (сеть, ПО, конфигурация, PC) */
+
+.main {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 16px;
+  padding: 16px;
+  height: 100%;
+  overflow: hidden;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.card {
+  background: var(--c-white);
+  color: var(--c-text);
+  border: 1px solid var(--c-grey-light);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--c-navy);
+  margin-bottom: 12px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.hint {
+  color: var(--c-grey);
+  font-size: 14px;
+}
+
+.hr {
+  border: none;
+  border-top: 1px solid var(--c-grey-light);
+  margin: 16px 0;
+}
+
+/* Список сетевых интерфейсов / COM-портов */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.listItem {
+  display: grid;
+  grid-template-columns: 1.2fr 1.4fr 1.4fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--c-grey-lighter);
+  font-size: 15px;
+}
+
+.mono {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 14px;
+}
+
+/* Таблица «Информация о сервере» */
+.info {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.info th,
+.info td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--c-grey-light);
+  text-align: left;
+}
+.info th {
+  width: 220px;
+  font-weight: 600;
+  color: var(--c-navy);
+}
+
+.ok {
+  color: var(--c-green);
+  font-weight: 600;
+}
+.err {
+  color: var(--c-red);
+  font-weight: 600;
+}
+
+/* Терминал лога PC */
+.terminal {
+  background: #0b1020;
+  color: #c7f0d8;
+  border-radius: 8px;
+  padding: 12px;
+  height: 420px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Навигация (сайдбар) */
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--c-grey-lighter);
+  color: var(--c-navy);
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.navItem:hover {
+  background: var(--c-grey-lightest);
+}
+.navItemActive {
+  background: var(--c-blue-lighter);
+  border-color: var(--c-blue-light);
+  color: var(--c-blue-dark);
+}
+
+.select {
+  padding: 10px 14px;
+  border: 1px solid var(--c-grey-light);
+  border-radius: 8px;
+  font-size: 15px;
+  min-width: 320px;
+  background: var(--c-white);
+  color: var(--c-text);
+}
+
+.input {
+  padding: 10px 14px;
+  border: 1px solid var(--c-grey-light);
+  border-radius: 8px;
+  font-size: 15px;
+  min-width: 320px;
+  background: var(--c-white);
+  color: var(--c-text);
+}
+
+/* ������ / ����� �������� */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.filterLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--c-text);
+}
+.filterInput {
+  padding: 8px 10px;
+  border: 1px solid var(--c-grey-light);
+  border-radius: 8px;
+  font-size: 14px;
+  background: var(--c-white);
+  color: var(--c-text);
+}
+.tableWrap {
+  overflow: auto;
+  max-height: calc(100vh - 460px);
+  border: 1px solid var(--c-grey-light);
+  border-radius: 10px;
+}
+.table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+.table th {
+  position: sticky;
+  top: 0;
+  background: var(--c-grey-lighter);
+  color: var(--c-navy);
+  text-align: left;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--c-grey-light);
+}
+.table td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--c-grey-lightest);
+}
+.nowrap {
+  white-space: nowrap;
+}
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+.pageBtn {
+  padding: 6px 14px;
+  border: 1px solid var(--c-grey-light);
+  border-radius: 8px;
+  background: var(--c-white);
+  color: var(--c-text);
+  cursor: pointer;
+}
+.pageBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.dangerBtn {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  background: var(--c-red);
+  color: var(--c-white);
+  font-weight: 600;
+  cursor: pointer;
+}
+.confirmBox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--c-red-light);
+  color: var(--c-red);
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+
