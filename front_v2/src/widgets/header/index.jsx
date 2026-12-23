@@ -1,11 +1,8 @@
+import { useMatches, useParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
-import './style.css';
-import useAuthStore from '@src/entities/store/auth';
-import useModalStore from '@src/entities/store/modal';
-import { useLocation, useMatches, useParams } from 'react-router-dom';
 import useEquipStore from '@src/entities/store/equipment';
 import Login from './login';
-import useInputStore from '@src/entities/store/input';
+import './style.css';
 
 const MONTHS = [
   'января',
