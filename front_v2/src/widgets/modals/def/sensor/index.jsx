@@ -13,7 +13,7 @@ export default function SensorModal({
 }) {
   const sendSens = useOutputStore((s) => s.sendSens);
   // Фон модалки
-  if (refDialog.current)
+  if (refDialog?.current)
     refDialog.current.style.backgroundColor = 'var(--c-grey-lighter)';
 
   return (
