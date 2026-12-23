@@ -1,12 +1,13 @@
 const axios = require('axios');
-const uri = require('@store/uri');
+const { api: apiUri } = require('@store/uri');
 
 const api = axios.create({
 	// Axios Interceptors
-	// авто добавление кук
+	// авто добавление куки
 	withCredentials: true,
-	// Базовый url
-	baseURL: 'http://'+uri.api,
+	// Базовый url: протокол берётся из uri (http/https текущей страницы),
+	// поэтому работает и за TLS-прокси/NAT без mixed content
+	baseURL: apiUri,
 	// timeout: 10000,
 	headers: {
 		'Content-Type': 'application/json',

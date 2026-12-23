@@ -1,10 +1,11 @@
 import { create } from 'zustand';
-import { get as getApi } from '@tool/api/service';
-import { notification } from '@cmp/notification';
-import { uri } from '@src/entities/store/uri';
+import { get as getApi } from '@src/providers/api/service';
+import { notification } from '@src/shared/ui/notification';
+import { uri, host } from '@src/entities/store/uri';
 
 const useServiceStore = create((set, get) => ({
-  req_ip: '127.0.0.1',
+  // Адрес PC по умолчанию: dev -> тестовый IP, prod -> текущий хост
+  req_ip: host,
   info: null,
   ttyS: null,
 

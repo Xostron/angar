@@ -1,8 +1,16 @@
 import api from '../config';
-import useServiceStore from '@store/service';
+import useServiceStore from '@src/entities/store/service';
+import { pcApi, host } from '@src/entities/store/uri';
 
+/**
+ * IP терминала для запроса service-эндпоинта.
+ * Приоритет: явно переданный ip -> выбранный на странице (req_ip) -> адрес PC
+ * (dev -> тестовый IP, prod -> текущий хост).
+ * @param {string} [ip]
+ * @returns {string}
+ */
 function getReqIp(ip) {
-	return ip || useServiceStore.getState().req_ip || '127.0.0.1';
+	return ip || useServiceStore.getState().req_ip || host;
 }
 
 // Функция для обработки и форматирования ошибок API
@@ -94,7 +102,7 @@ function get(code, ip) {
 			method: 'GET',
 			maxBodyLength: Infinity,
 			url: endpoint,
-			baseURL: 'http://' + resolvedIp + ':4000/api/',
+			baseURL: pcApi(resolvedIp),
 			headers: {
 				'Content-Type': 'application/json',
 				'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -124,7 +132,7 @@ function del(code, ip) {
 			method: 'DELETE',
 			maxBodyLength: Infinity,
 			url: endpoint,
-			baseURL: 'http://' + resolvedIp + ':4000/api/',
+			baseURL: pcApi(resolvedIp),
 			headers: {
 				'Content-Type': 'application/json',
 				'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -154,7 +162,7 @@ function post(code, data, ip) {
 			method: 'POST',
 			maxBodyLength: Infinity,
 			url: endpoint,
-			baseURL: 'http://' + resolvedIp + ':4000/api/',
+			baseURL: pcApi(resolvedIp),
 			headers: {
 				'Cache-Control': 'no-cache, no-store, must-revalidate',
 				Pragma: 'no-cache',

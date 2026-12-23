@@ -20,8 +20,8 @@ function InputPsw({
   const [showKeyboard, setShowKeyboard] = useState(false);
   const inputRef = useRef(null);
   const keyboardInstanceRef = useRef(null); // Ref для экземпляра клавиатуры
-  const apiInfo = useEquipStore((s) => s.apiInfo);
-  if (!apiInfo?.keyboard) keyboard = false;
+//   const apiInfo = useEquipStore((s) => s.apiInfo);
+//   if (!apiInfo?.keyboard) keyboard = false;
 
   // Закрытие клавиатуры при клике вне её области
   useEffect(() => {

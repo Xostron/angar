@@ -1,8 +1,8 @@
 import api from './config'
-import { uri } from '@store/uri'
 
 /**
  * Получить данные для 4 графиков отчёта
+ * baseURL берётся из api (config) — протокол/адрес текущей страницы (http/https, NAT)
  * @param {string} bldId — ID склада
  * @param {number} [days=7] — период в днях (1–14)
  * @returns {Promise<{temperature, humidity, valve, fan}>}
@@ -11,7 +11,6 @@ export function getCharts(bldId, days = 7) {
 	return api({
 		method: 'GET',
 		url: 'web/report/charts',
-		baseURL: `http://${uri}:4000/api/`,
 		params: { bldId, days },
 		timeout: 30000,
 	}).then((r) => r.data)
@@ -28,7 +27,6 @@ export function getSensorChart(bldId, type, days = 7) {
 	return api({
 		method: 'GET',
 		url: 'web/report/sensors',
-		baseURL: `http://${uri}:4000/api/`,
 		params: { bldId, type, days },
 		timeout: 30000,
 	}).then((r) => r.data)

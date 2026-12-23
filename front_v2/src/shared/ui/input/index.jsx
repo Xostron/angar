@@ -45,8 +45,8 @@ function InputNum({
   const [showKeyboard, setShowKeyboard] = useState(false);
   const inputRef = useRef(null);
   const keyboardInstanceRef = useRef(null); // Ref для экземпляра клавиатуры
-  const apiInfo = useEquipStore((s) => s.apiInfo);
-  if (!apiInfo?.keyboard) keyboard = false;
+//   const apiInfo = useEquipStore((s) => s.apiInfo);
+//   if (!apiInfo?.keyboard) keyboard = false;
 
   useEffect(() => {
     if (!showKeyboard) return;
@@ -76,7 +76,7 @@ function InputNum({
   // Определяем тип клавиатуры
   const getKeyboardType = () => {
     // По умолчанию: numeric для number, иначе default
-    if (keyboard === true) return type === 'number' ? 'numeric' : 'default';
+    if (keyboard == true) return type === 'number' ? 'numeric' : 'default';
     if (typeof keyboard === 'string') return keyboard;
     return 'default';
   };
