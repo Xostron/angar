@@ -1,5 +1,9 @@
 import { Children, useRef, useState, useEffect } from 'react';
-import './style.css';
+// import './style.css';
+import Button from '../button/btn';
+import style from './style.module.css';
+import PageButton from '../button/paging_btn';
+
 const dictSize = {
   bcard: { width: 372.75, height: 388 },
   scard_normal: { width: 377.67, height: 376.5 },
@@ -14,6 +18,7 @@ const ScrollGrid = ({
   children,
   size = 'bcard',
   notPaging = false,
+  onOk, // Кнопка Записать
 }) => {
   const trackRef = useRef(null);
   const [cols, setCols] = useState(1);
@@ -52,11 +57,11 @@ const ScrollGrid = ({
   }, [page, totalPages]);
 
   return (
-    <div className={`scroll-grid ${size}`}>
-      <div className="scroll-grid__track" ref={trackRef}>
+    <div className={`${style.container} ${style[size]}`}>
+      <div className={style.track} ref={trackRef}>
         {/* TODO */}
         <div
-          className={`scroll-grid__grid ${size}`}
+          className={`${style.grid} ${style[size]}`}
           style={{
             gridTemplateColumns: `repeat(${cols}, ${CARD_WIDTH}px)`,
             gridTemplateRows: `repeat(2, ${CARD_HEIGHT}px)`,
@@ -66,25 +71,32 @@ const ScrollGrid = ({
         </div>
       </div>
       {!notPaging && (
-        <div className="scroll-grid__nav">
-          <span className="scroll-grid__page">
+        <div className={style.paging}>
+          <span className={style.page}>
             Страница {page + 1} из {totalPages}
           </span>
-          <div className="scroll-grid__buttons">
-            <button
-              className="scroll-grid__btn"
+          <div className={style.buttons}>
+            <PageButton
+              label="Назад"
+              variant="back"
               disabled={page === 0}
               onClick={() => setPage((p) => p - 1)}
-            >
-              &lt; Назад
-            </button>
-            <button
-              className="scroll-grid__btn"
+            />
+            <PageButton
+              label="Далее"
+              variant="next"
               disabled={page >= totalPages - 1}
               onClick={() => setPage((p) => p + 1)}
-            >
-              Далее &gt;
-            </button>
+            />
+            {onOk && (
+              <Button
+                label="Сохранить"
+                variant="usual"
+                active={true}
+                disabled={false}
+                onClick={onOk}
+              />
+            )}
           </div>
         </div>
       )}

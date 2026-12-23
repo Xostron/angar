@@ -10,8 +10,8 @@ function SensorPui({ el, idB }) {
 
   return (
     <div className={style.sensor}>
-      {r.map((el) => (
-        <div className={style.pui}>
+      {r.map((el, i) => (
+        <div className={style.pui} key={i}>
           <span>{el.name}</span>
           <TargetTag imgOff value={el.value} unit={el.unit} />
         </div>

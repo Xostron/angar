@@ -4,10 +4,10 @@ import useServiceStore from '@src/entities/store/service';
 import Nav from './nav';
 import Network from './def/network';
 import Soft from './def/soft';
-import Config from './def/config';
+import Config from './def/config/index';
 import Pc from './def/pc';
 import Ping from './def/ping';
-import Journal from './def/journal';
+import Journal from './def/journal/index';
 import style from './style.module.css';
 
 // Карта разделов: код маршрута -> компонент
