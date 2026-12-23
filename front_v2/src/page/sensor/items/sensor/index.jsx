@@ -31,7 +31,6 @@ function Sensor({ el, code, idB, cls }) {
   // сохранить настройки на сервере ангара
   const setSens = useOutputStore((s) => s.setSens);
   const isAuth = useAuthStore((s) => s.isAuth);
-
   const idSensor = ['tweather', 'hweather'].includes(el?.type)
     ? el?.type
     : el?._id;
@@ -112,12 +111,12 @@ function Sensor({ el, code, idB, cls }) {
   // Вкл/выкл датчик
   function actOn() {
     setOn((p) => !p);
-    setSens({ build: idB, _id: el._id, on: !on });
+    setSens({ build: idB, _id: idSensor, on: !on });
   }
   // Поле "Коррекция"
   function actCorr(val) {
     setCorr(val);
-    setSens({ build: idB, _id: el._id, corr: val });
+    setSens({ build: idB, _id: idSensor, corr: val });
   }
 }
 

@@ -1,4 +1,4 @@
-const {webLog} = require('@root/stat/activity')
+const { webLog } = require('@root/stat/activity')
 
 /**
  * Middleware - это функция, которая выполняется при каждом соединении и обращении клиента
@@ -12,6 +12,7 @@ module.exports = function middleware(io, socket) {
 	socket.use((data, next) => {
 		const [code, obj] = data
 		// Логирование действий пользователя WEB
+		console.log(11, data)
 		webLog(code, obj)
 		next()
 	})

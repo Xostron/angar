@@ -36,9 +36,10 @@ function web(code, obj, oData) {
 			else title.push(`${sens.name} выведен(а) из работы`)
 		}
 		if (on === undefined) {
-			if (corr) title.push(`${sens.name}: коррекция = ${corr}`)
+			if (corr) title.push(`${sens?.name}: коррекция = ${corr}`)
 		}
 	}
+
 	return { title: title.length > 1 ? title.join('; ') : title.join(), bId }
 }
 
