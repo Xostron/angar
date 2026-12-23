@@ -88,6 +88,7 @@ function TurnOn({ idB, closeModal, refDialog }) {
               setAmode(el.code);
             }}
             variant="grow"
+            disabled={!isAuth}
           />
         ))}
       </div>

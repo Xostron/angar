@@ -1,6 +1,5 @@
 import { useRef, useState, useEffect } from 'react';
 import style from './style.module.css';
-import useEquipStore from '@src/entities/store/equipment';
 import Keyboard from '../keyboard';
 // Размеры полей ввода
 const dictSize = {
@@ -45,8 +44,6 @@ function InputNum({
   const [showKeyboard, setShowKeyboard] = useState(false);
   const inputRef = useRef(null);
   const keyboardInstanceRef = useRef(null); // Ref для экземпляра клавиатуры
-//   const apiInfo = useEquipStore((s) => s.apiInfo);
-//   if (!apiInfo?.keyboard) keyboard = false;
 
   useEffect(() => {
     if (!showKeyboard) return;
@@ -88,7 +85,6 @@ function InputNum({
   // Обработчик клика по полю
   const handleInputClick = (e) => {
     if (needsKeyboard && !disabled) setShowKeyboard(true);
-    // if (onClick) onClick(e);
   };
 
   const cl = [`${style.inputContainer} ${err ? style.error : ''}`, cls].join(

@@ -15,6 +15,7 @@ export default function Field({ form, setForm, show, container }) {
           setForm({ type: 'login', val: val.code ?? val.login });
           setForm({ type: 'name', val: val.name });
         }}
+        keyboardContainer={container}
       />
       <InputPsw
         id={'password'}

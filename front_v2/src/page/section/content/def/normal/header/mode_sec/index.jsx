@@ -2,6 +2,7 @@ import Toggle3 from '@src/shared/ui/button/toggle_button_3';
 import useInputStore from '@src/entities/store/input';
 import style from './style.module.css';
 import useModalStore from '@src/entities/store/modal';
+import useAuthStore from '@src/entities/store/auth';
 
 /**
  * Переключение режимов секции
@@ -11,6 +12,7 @@ import useModalStore from '@src/entities/store/modal';
 function ModeSec({ idB, idS }) {
   const mode = useInputStore((s) => s?.input?.innerSec?.[idB]?.[idS]?.mode);
   const openModal = useModalStore((s) => s.open);
+  const isAuth = useAuthStore((s) => s.isAuth);
   return (
     <div className={style.mode}>
       <span>Режим работы секции</span>
@@ -25,7 +27,7 @@ function ModeSec({ idB, idS }) {
         on3={() => {
           openModal('section', { value: false, idB, idS });
         }}
-        disabled={false}
+        disabled={!isAuth}
       />
     </div>
   );
