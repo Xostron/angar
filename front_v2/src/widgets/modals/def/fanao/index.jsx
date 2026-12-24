@@ -100,7 +100,7 @@ export default function fanao({ idB, idS, data, closeModal, refDialog }) {
             closeModal();
           }}
           variant="grow"
-          disabled={!isAuth}
+        //   disabled={!isAuth}
         />
         <Button
           label="ОК"

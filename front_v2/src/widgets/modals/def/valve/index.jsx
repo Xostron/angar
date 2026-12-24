@@ -92,7 +92,7 @@ export default function Valve({ idB, idS, data, closeModal, refDialog }) {
             closeModal();
           }}
           variant="grow"
-          disabled={!isAuth || modeS === true}
+        //   disabled={!isAuth || modeS === true}
         />
         <Button
           label="ОК"

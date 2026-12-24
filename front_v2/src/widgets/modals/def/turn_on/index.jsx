@@ -49,6 +49,9 @@ function TurnOn({ idB, closeModal, refDialog }) {
   useEffect(() => {
     setAmode(am);
   }, [am]);
+  
+  const [aprd, setAprd] = useState(bCard?.product);
+
   return (
     <div className={style.container}>
       <h2 className={style.header}>Включить склад {bCard?.name}?</h2>
@@ -65,7 +68,7 @@ function TurnOn({ idB, closeModal, refDialog }) {
       <span className={style.text}>Выберите продукт склада</span>
       <Select
         cls={style.product}
-        value={bCard?.product ?? 'Не выбран'}
+        value={aprd ?? 'Не выбран'}
         setValue={(p) => {
           // Зафиксировать продукт для передачи на сервер
           setPrd(p);
@@ -108,9 +111,10 @@ function TurnOn({ idB, closeModal, refDialog }) {
             // Включить склад
             setStart({ _id: idB, val: true });
             // Установить продукт
-            sProduct({ buildingId: idB, ...sPrd, prdName: sPrd.name });
+            if (sPrd?._id)
+              sProduct({ buildingId: idB, ...sPrd, prdName: sPrd.name });
             // Установить авторежим склада
-            sAutomode(sAm);
+            if (sAm?._id) sAutomode(sAm);
 
             closeModal(bCard?.start);
           }}

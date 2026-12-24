@@ -6,7 +6,7 @@ module.exports = (code, obj, oData) => {
 	const bId = obj?._id ?? obj.buildingId
 	const bld = building.find((el) => el._id == bId)
 	return {
-		title: `${bld.name} ${bld.code}: ` + mes[502].msg + ` (${conv('automode', obj.val, 0)})`,
+		title: `${bld?.name} ${bld?.code}: ` + mes[502].msg + ` (${conv('automode', obj.val, 0)})`,
 		value: obj.val,
 		type: 'automode',
 	}

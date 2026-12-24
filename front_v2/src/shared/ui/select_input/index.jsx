@@ -68,7 +68,6 @@ export default function InputSelect({
     if (onClick) onClick();
   };
 
-  console.log(11, needsKeyboard, showKeyboard);
   // Защита от сброса курсора в конец текста
   useEffect(() => {
     if (val !== value) {
