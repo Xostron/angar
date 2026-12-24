@@ -3,7 +3,6 @@
   max-width: 345px;
   height: fit-content;
   background-color: var(--c-white);
-  padding-right: 40px;
   &.right {
     background-color: var(--c-grey-lighter);
     padding: 24px;
