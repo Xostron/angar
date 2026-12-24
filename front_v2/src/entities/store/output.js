@@ -11,7 +11,7 @@ import {
   sAutomode,
   sWarming,
 } from '@src/shared/api/socket/emit';
-import { isEqual } from '@src/page/settings/skip';
+import { isEqual } from '@src/shared/tool/is_equal';
 import useInputStore from './input';
 
 // Данные на сервер

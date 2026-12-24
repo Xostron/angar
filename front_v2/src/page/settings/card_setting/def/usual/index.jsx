@@ -37,7 +37,7 @@ export default function Usual({
         {!!list?.length &&
           list.map((elVal, i) => (
             <Field
-              key={i}
+              key={el?.code}
               el={elVal}
               typeStg={typeStg}
               isAuth={isAuth}
@@ -50,15 +50,27 @@ export default function Usual({
   );
 }
 
-function Field({ el, typeStg, isAuth, length = '1', defCSS }) {
+function fnV(el, typeStg) {
   // Значение поля
-  const v = typeStg == 'tuneup' ? false : (el?.value ?? el?.factory ?? '');
-  const [value, setValue] = useState(v);
+  let v = false;
+  if (typeStg == 'tuneup') v = false;
+  else {
+    if (el.field !== 'choice') {
+      v = el?.value ?? el?.factory ?? '';
+    } else {
+      v = el.list.find((item) => item.code == el.value);
+    }
+  }
+  return v;
+}
 
+function Field({ el, typeStg, isAuth, length = '1', defCSS }) {
+  const [value, setValue] = useState(fnV(el, typeStg));
   useEffect(() => {
+    const v = fnV(el, typeStg);
     setValue(v);
-  }, [typeStg, v]);
-  //   console.log(11, el);
+  }, [typeStg]);
+
   switch (el.field) {
     case 'input':
       return (
@@ -102,7 +114,6 @@ function Field({ el, typeStg, isAuth, length = '1', defCSS }) {
         </div>
       );
     case 'choice':
-      const v = el.list.find((item) => item.code == el.value);
       return (
         <div className={style[defCSS].field} data-size={length}>
           <span className={style[defCSS].factory}>
@@ -110,8 +121,11 @@ function Field({ el, typeStg, isAuth, length = '1', defCSS }) {
           </span>
           <Select
             stl={{ width: '200px' }}
-            value={v}
-            setValue={(a) => el.setValue(a.code)}
+            value={value}
+            setValue={(a) => {
+              setValue(a);
+              el.setValue(a.code);
+            }}
             list={el.list}
             disabled={!isAuth}
           />

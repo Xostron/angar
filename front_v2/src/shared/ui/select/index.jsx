@@ -13,6 +13,12 @@ export default function Select({
   disabled,
 }) {
   const [val, setVal] = useState(value);
+
+  useEffect(() => {
+    setVal(value);
+	setShow(false)
+  }, [value]);
+
   const [show, setShow] = useState(false);
 
   let cl = [style.container, cls, disabled ? style.disabled : ''];
