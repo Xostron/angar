@@ -5,7 +5,6 @@
   color: var(--c-navy);
   row-gap: 32px;
   justify-self: center;
-  background-color: var(--c-grey-lighter);
 }
 
 .title {

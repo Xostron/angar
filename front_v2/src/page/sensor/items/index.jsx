@@ -1,7 +1,4 @@
-import { useState, useEffect } from 'react';
-import useEquipStore from '@src/entities/store/equipment';
 import style from './style.module.css';
-import { sensList } from './fn';
 import dictSensor from '@src/shared/dict/icon_sensor';
 import { Sensor } from './sensor';
 import { SensorPui } from './pui';
@@ -9,32 +6,12 @@ import Button from '@src/shared/ui/button/btn';
 import useModalStore from '@src/entities/store/modal';
 
 /**
- * Рисует карточки разделенные по типажу: Темп улицы, Влажность улицы, Темп канала и т.д.
- * @param {object} props
- * @param {string} props.idB ИД склада
- * @param {string} props.idS ИД страницы
- * @returns
- */
-export default function Groups({ idB, idS }) {
-  const build = useEquipStore((s) => s.getBld(idB));
-  const data = sensList(build, idS);
-
-  return (
-    <>
-      {data.map((el, i) => (
-        <Subgroup key={i} data={el} idB={idB} />
-      ))}
-    </>
-  );
-}
-
-/**
  * Карточка с датчиками
  * @param {object} props
  * @param {object} props.data Данные о подгруппе датчиков, например "Температура продукта"
  * @returns
  */
-function Subgroup({ data, idB }) {
+export default function Subgroup({ data, idB }) {
   const { code, title, list } = data;
   const openModal = useModalStore((s) => s.open);
   return (
