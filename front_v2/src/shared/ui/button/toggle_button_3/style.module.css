@@ -6,6 +6,5 @@
   background-color: var(--c-white);
   width: fit-content;
   &.disabled {
-    opacity: 0.2;
   }
 }
