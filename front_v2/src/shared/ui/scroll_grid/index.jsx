@@ -25,7 +25,7 @@ const ScrollGrid = ({
   const [page, setPage] = useState(0);
 
   const items = Children.toArray(children);
-console.log(items)
+
   // Безопасное получение размеров и количества строк (по умолчанию 2)
   const currentConfig = dictSize[size] || dictSize.bcard;
   const CARD_WIDTH = currentConfig.width;
