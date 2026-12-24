@@ -12,15 +12,17 @@ function sp(bldId, type, automode) {
 	}
 	// Комбинированный
 	if (type === 'combi') {
-		let tcnl
+		let tcnl, tprd
 		if (!isNaN(acc?.cold?.tgtTcnl) && acc?.cold?.tgtTcnl !== null)
 			tcnl = +acc?.cold?.tgtTcnl?.toFixed(1)
 		else if (!isNaN(acc?.tcnl) && acc?.tcnl !== null) tcnl = +acc?.tcnl?.toFixed(1)
+
+		if (!isNaN(acc?.cold?.tgtTprd) && acc?.cold?.tgtTprd !== null)
+			tprd = +acc?.cold?.tgtTprd?.toFixed(1)
+		else if (!isNaN(acc?.tprd) && acc?.tprd !== null) tprd = +acc?.tprd?.toFixed(1)
+
 		const r = {
-			tprd:
-				isNaN(acc?.cold?.tgtTprd) || acc?.cold?.tgtTprd === null
-					? acc?.cold?.tgtTprd
-					: +acc?.cold?.tgtTprd?.toFixed(1),
+			tprd,
 			tcnl,
 			p: store.calcSetting?.[bldId]?.fan?.pressure?.p,
 			hin: acc.setting?.mois?.humidity,
