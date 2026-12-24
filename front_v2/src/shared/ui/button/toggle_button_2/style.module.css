@@ -6,6 +6,6 @@
   background-color: var(--c-grey-lightest);
   flex-direction: row;
   &.disabled {
-    opacity: 0.2;
+    /* opacity: 0.2; */
   }
 }

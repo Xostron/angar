@@ -41,7 +41,7 @@ function TextEquip({ name, value, state, size = 'normal', title }) {
 
 // Размеры
 const dictSize = {
-  normal: { width: '274px' },
+  normal: { width: '254px' },
   responsive: { width: '100%' },
 };
 

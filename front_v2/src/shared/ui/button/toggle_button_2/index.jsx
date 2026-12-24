@@ -19,7 +19,7 @@ function Toggle2({ value, on1, on2, disabled, trigger, resetTrigger }) {
         label="ВЫКЛ"
         variant="toggle2"
         active={value === false}
-        disabled={disabled || value === false}
+        // disabled={disabled || value === false}
         onClick={() => {
           on1();
           setLoading(1);
@@ -30,7 +30,7 @@ function Toggle2({ value, on1, on2, disabled, trigger, resetTrigger }) {
         label="ВКЛ"
         variant="toggle2"
         active={value === true}
-        disabled={disabled}
+        // disabled={disabled}
         onClick={() => {
           on2();
           setLoading(2);
@@ -45,7 +45,7 @@ function Container({ children, disabled }) {
   return (
     <div
       className={`${style.container} ${disabled ? style.disabled : ''}`}
-      style={{ width: '274px', height: '55px' }}
+      style={{ width: '254px', height: '55px' }}
     >
       {children}
     </div>
