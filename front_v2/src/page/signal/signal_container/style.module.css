@@ -1,13 +1,9 @@
 .container {
   display: flex;
   flex-direction: column;
-  width: 100%;
-  /* padding-top: 24px; */
   padding-left: 24px;
-  background-color: var(--c-grey-lighter);
   row-gap: 12px;
   height: 882px;
-
   color: var(--c-grey);
   font-weight: 600;
   font-size: 20px;

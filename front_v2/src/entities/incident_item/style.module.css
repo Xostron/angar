@@ -1,6 +1,8 @@
 .container {
   display: flex;
+  width: calc(100% - 24px);
   align-items: center;
+  justify-content: space-between;
   border-radius: 12px;
   padding: 16px;
   gap: 16px;
@@ -14,20 +16,26 @@
   }
 }
 
-.container > img {
+.base {
+  display: flex;
+  width: 75%;
+  align-items: center;
+  gap: 16px;
+}
+
+.image {
   height: 40px;
   width: 40px;
 }
+
 .msg {
   font-weight: 600;
   font-size: 20px;
   line-height: 28px;
   color: var(--c-navy);
-  width: calc(100% - 200px);
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
-  /* height: 100px; */
 }
 .date {
   font-weight: 500;
@@ -35,6 +43,5 @@
   line-height: 140%;
   text-align: start;
   color: var(--c-grey);
-  width: 200px;
   white-space: nowrap;
 }

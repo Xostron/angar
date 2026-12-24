@@ -8,13 +8,16 @@ function IncidentItem({ data = {} }) {
 
   return (
     <div className={cls}>
-      <img
-        src={iconIncident?.[data?.code] ?? iconIncident?.[data?.order]}
-        alt={data?.code+'-'+data?.order}
-      />
-      <span className={style.msg}>
-        {data?.title ?? ''} {data?.msg ?? ''}
-      </span>
+      <div className={style.base}>
+        <img
+          className={style.image}
+          src={iconIncident?.[data?.code] ?? iconIncident?.[data?.order]}
+          alt={data?.code + '-' + data?.order}
+        />
+        <div className={style.msg}>
+          {data?.title ?? ''} {data?.msg ?? ''}
+        </div>
+      </div>
       <span className={style.date}>{data?.date ?? ''}</span>
     </div>
   );
