@@ -53,7 +53,6 @@ function submode(bld, obj, s, seB, acc) {
 
 	// ========= Лечение =========
 	// set
-	console.log(111, isAchieve(bld._id, acc?.submode?.[0], 'finish'))
 	if (
 		s.mois.humidity + s.cure.hysteresisJump < seB.hin &&
 		// (seB.tprd <= acc.tgt) &&
