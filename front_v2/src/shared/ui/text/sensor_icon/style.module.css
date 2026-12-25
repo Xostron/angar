@@ -6,8 +6,8 @@
   padding: 8px;
   background-color: var(--c-grey-lightest);
   border-radius: 4px;
-  font-size: 22px;
-  font-weight: 500;
+  font-size: 18px;
+  font-weight: 600;
   line-height: 30px;
   color: var(--c-navy);
   &.alarm {
