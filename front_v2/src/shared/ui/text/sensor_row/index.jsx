@@ -20,7 +20,6 @@ function TextSensRow({
   info,
   styleName = {},
 }) {
-  console.log(value);
   // Размеры
   const stl = dictSize?.[size] ?? {};
 
