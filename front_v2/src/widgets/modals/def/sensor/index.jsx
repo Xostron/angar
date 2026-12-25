@@ -2,6 +2,7 @@ import style from './style.module.css';
 import Button from '@src/shared/ui/button/btn';
 import { Sensor } from '@src/page/sensor/items/sensor';
 import useOutputStore from '@src/entities/store/output';
+import useAuthStore from '@src/entities/store/auth';
 
 export default function SensorModal({
   idB,
@@ -11,6 +12,7 @@ export default function SensorModal({
   closeModal,
   refDialog,
 }) {
+  const isAuth = useAuthStore((s) => s.isAuth);
   const sendSens = useOutputStore((s) => s.sendSens);
   // Фон модалки
   if (refDialog?.current)
@@ -49,6 +51,7 @@ export default function SensorModal({
             closeModal();
           }}
           variant="usual"
+          disabled={!isAuth}
         />
       </div>
     </div>

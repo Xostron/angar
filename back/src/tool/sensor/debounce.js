@@ -6,28 +6,26 @@ const { getDef } = require('@tool/retain/setting')
 /**
  * Антидребезг аналоговых датчиков
  * @param {*} idSens
- * @param {*} v Показание датчика
+ * @param {*} v Истинное показание датчика
  * @param {*} holdSensor Буфер успешных показаний датчиков
  * @param {*} doc данные по датчику
  */
 function debounce(idB, idSens, v, hold, retain, doc) {
-	// console.log(11, hold?.raw, v, idSens)
-	// С датчиком все ОК:
-	// 1. значение датчика в аккумуляторе hold отсутсвует,
+	// 1. Предыдущего значения не существует
 	if (!hold) {
 		// Очищаем время слежения за датчиком
 		store.debounce[idSens] = {}
 		// if (idSens == '69f9dd09c35ea05200898d03') console.log(11, hold?.raw, v)
 		return v
 	}
-	// 2. Состояние датчика не аварийное
+	// 2. Состояние датчика - ОК
 	if (v.state !== 'alarm' && v.raw !== 0 && v.raw !== null) {
 		// Очищаем время слежения за датчиком
 		store.debounce[idSens] = {}
 		// if (idSens == '69f9dd09c35ea05200898d03') console.log(111, hold?.raw, v?.raw)
 		return v
 	}
-	// 3.
+	// 3. Значение датчика = 0, предыдущего значения не существует
 	if (v.raw === 0 && hold.raw === null) {
 		// Очищаем время слежения за датчиком
 		store.debounce[idSens] = {}
@@ -57,7 +55,7 @@ function debounce(idB, idSens, v, hold, retain, doc) {
 
 	// Проверка  время антидребезга истекло?
 	if (now >= debounce.end) {
-		delete debounce.end
+		// delete debounce.end
 		// Да - объявляем датчик в аварию
 		// if (v.raw !== 0) {
 		// v.raw = null

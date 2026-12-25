@@ -11,15 +11,15 @@ export default function Control({ cancel, ok }) {
         active={false}
         label={'Отмена'}
         onClick={cancel}
-        disabled={!isAuth}
+        // disabled={!isAuth}
       />
       <Button
-        disabled={!isAuth}
         label={'Записать'}
         onClick={(_) => {
           ok();
           cancel(null);
         }}
+        disabled={!isAuth}
       />
     </div>
   );
