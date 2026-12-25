@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import useSocketStore from '@src/entities/store/socket';
+import useEquipStore from '@src/entities/store/equipment';
 import { get } from '@src/providers/api/service';
 import style from './style.module.css';
 
@@ -10,7 +11,9 @@ import style from './style.module.css';
  */
 export default function TerminalInfo() {
   const socketOn = useSocketStore((s) => s.on);
+  const apiInfo = useEquipStore((s) => s.apiInfo);
   const [code, setCode] = useState('');
+  const [mode, setMode] = useState('');
   const [net, setNet] = useState([]);
   // Защита от повторного запроса (в т.ч. StrictMode в dev)
   const loaded = useRef(false);
@@ -20,7 +23,10 @@ export default function TerminalInfo() {
     loaded.current = true;
 
     get('config')
-      .then((o) => setCode(o?.code ?? ''))
+      .then((o) => {
+        setCode(o?.code ?? '');
+        setMode(o?.mode ?? '');
+      })
       .catch(() => {});
 
     get('net_info')
@@ -30,52 +36,57 @@ export default function TerminalInfo() {
       .catch(() => {});
   }, []);
 
-  // Статус сокета
-  let sockText = '—';
-  let sockCls = style.muted;
-  if (socketOn === true) {
-    sockText = 'подключено';
-    sockCls = style.ok;
-  } else if (socketOn === false) {
-    sockText = 'нет связи';
-    sockCls = style.err;
-  }
+  // Версии сервера: back | front (как в прежней панели)
+  const versions =
+    apiInfo?.back || apiInfo?.front
+      ? `(b${apiInfo?.back || '--'} | f${apiInfo?.front || '--'})`
+      : '';
 
   return (
     <aside className={style.container}>
       <div className={style.row}>
-        <span className={style.label}>API</span>
-        <span className={`${style.value} ${sockCls}`}>{sockText}</span>
-      </div>
-
-      <div className={style.row}>
-        <span className={style.label}>Код устройства</span>
-        <span className={`${style.value} ${style.mono}`}>{code || '—'}</span>
+        <span className={style.label}>API 
+			<span className={` ${style.value} ${style.mono}`}> {code || '—'}</span>
+			{versions && <span className={style.ver}> {versions}</span>}
+			{mode && mode !== 'PROD' && <span className={`${style.value} ${style.mode}`}> {mode}</span>}
+		</span>
+		<span className={`${style.dot} ${ socketOn ? style.dotUp : style.dotDown }`} />
       </div>
 
       {net.length > 0 && (
         <div className={style.ifaces}>
-          {net.map((el) => (
-            <div key={el.interface} className={style.iface}>
-              <span className={style.ifaceHead}>
-                <span
-                  className={`${style.dot} ${
-                    String(el.state).toLowerCase() === 'up'
-                      ? style.dotUp
-                      : style.dotDown
-                  }`}
-                />
-                {el.interface}
-                <span className={style.state}>{el.state || '—'}</span>
-              </span>
-              <span className={`${style.mono} ${style.mac}`}>
-                {el.mac || '--'}
-              </span>
-              <span className={`${style.mono} ${style.ip}`}>
-                {el.ip || '--'}
-              </span>
-            </div>
-          ))}
+          {net.map((el) => {
+            const up = String(el.state).toLowerCase() === 'up';
+            const ipMode =
+              el.method === 'auto'
+                ? 'DHCP'
+                : el.method === 'manual'
+                  ? 'Static'
+                  : null;
+            return (
+              <div key={el.interface} className={style.iface}>
+                <span className={style.ifaceHead}>
+                  
+                  {el.interface}
+                  <span className={`${style.mono} ${style.mac}`}>
+                    {el.mac || '--'}
+                  </span>
+				  <span
+                    className={`${style.dot} ${
+                      up ? style.dotUp : style.dotDown
+                    }`}
+                  />
+                </span>
+                {el.ip && (
+                  <span className={style.net}>
+                    <span className={`${style.mono} ${style.ip}`}>{el.ip}</span>
+                    {ipMode && <span className={style.ipMode}>{ipMode}</span>}
+                  </span>
+                )}
+				
+              </div>
+            );
+          })}
         </div>
       )}
     </aside>

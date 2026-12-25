@@ -35,7 +35,7 @@ function WeatherRow({ weather, size, title, onClick }) {
   return (
     <section
       className={`${style.text}`}
-      title={title}
+      title={`${title} ${new Date(update).toLocaleString('ru-RU')}`}
       style={stl}
       onClick={onClick ? onClick : null}
     >

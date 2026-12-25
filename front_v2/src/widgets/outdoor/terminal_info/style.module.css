@@ -10,6 +10,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  padding: 0px 8px;
 }
 
 .label {
@@ -44,6 +45,16 @@
   color: var(--c-grey);
 }
 
+.ver {
+  font-weight: 400;
+  color: var(--c-grey);
+}
+
+.mode {
+  color: #f8a03f;
+  font-weight: 600;
+}
+
 .ifaces {
   display: flex;
   flex-direction: column;
@@ -70,14 +81,6 @@
   color: var(--c-navy);
 }
 
-.state {
-  font-weight: 400;
-  font-size: 11px;
-  line-height: 16px;
-  color: var(--c-grey);
-  margin-left: auto;
-}
-
 .dot {
   width: 7px;
   height: 7px;
@@ -93,14 +96,40 @@
   background-color: var(--c-grey-light);
 }
 
+.net {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.net .ip {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .mac {
+  margin-left: auto;
   color: var(--c-grey);
   font-size: 11px;
   line-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ip {
   color: var(--c-navy);
   font-size: 12px;
   line-height: 16px;
+}
+
+.ipMode {
+  font-weight: 400;
+  font-size: 10px;
+  line-height: 16px;
+  color: var(--c-grey);
+  margin-left: auto;
+  flex: 0 0 auto;
 }

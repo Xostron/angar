@@ -47,7 +47,8 @@ const Footer = () => {
 
   return (
     <footer className="footer">
-      <div className="footer__info">Системная информация</div>
+      <div className="footer__info"></div>
+      {/* <div className="footer__info">Системная информация</div> */}
       <nav className="footer__menu">
         {modifiedNavItems.map((item) => (
           <NavLink

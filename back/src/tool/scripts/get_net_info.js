@@ -1,6 +1,26 @@
 const { execSync, execFileSync } = require('child_process');
 const { getSu } = require('./fn');
 
+// Режим получения IPv4 (dhcp/manual) через NetworkManager.
+// Возвращает 'auto' | 'manual' | null, если определить не удалось.
+function get_ipv4_method(iface) {
+	try {
+		const connection = execSync(
+			`nmcli -g GENERAL.CONNECTION device show ${iface}`,
+			{ encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
+		).trim();
+		if (!connection) return null;
+		const method = execFileSync(
+			'nmcli',
+			['-g', 'ipv4.method', 'connection', 'show', connection],
+			{ encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
+		).trim();
+		return method || null;
+	} catch (e) {
+		return null;
+	}
+}
+
 // получение сетевой информации
 function get_net_info() {
 	return new Promise((resolve, reject) => {
@@ -24,6 +44,7 @@ function get_net_info() {
 						mac: iface.address || null,
 						ip: inet ? inet.local : null,
 						state: iface.operstate,
+						method: get_ipv4_method(iface.ifname),
 					};
 				});
 			// Получаем список ttyS из dmesg
