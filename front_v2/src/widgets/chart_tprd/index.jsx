@@ -12,7 +12,7 @@ export default function ChartTprd({ stl = {} }) {
   // Теперь данные выбираются синхронно в теле компонента на основе актуальных idB и idS
   const tprds = innerSec?.[idB]?.[idS]?.tprdChart;
   const tprd = innerSec?.[idB]?.[idS]?.tprd;
-
+  console.log(11, tprds);
   // Вычисляем loading прямо во время рендера без useState и useEffect!
   const isLoading = !tprds || tprds.length === 0;
 
@@ -37,7 +37,7 @@ export default function ChartTprd({ stl = {} }) {
   //   Конфиг для отрисовки графика
   function fnOption(tprd, tprds) {
     if (!tprds || tprds?.length === 0) return;
-
+    const xLabels = tprds.map((el, i) => `t${i + 1}`);
     // Трансформируем массив объектов из стора в отдельные массивы для каждого датчика
     const series = tprds.reduce(
       (acc, el, i) => {
@@ -140,7 +140,7 @@ export default function ChartTprd({ stl = {} }) {
       },
       xAxis: {
         type: 'category',
-        data: ['t1', 't2'],
+        data: xLabels,
         axisLabel: {
           show: true, // ОБЯЗАТЕЛЬНО включаем показ меток
           color: '#7B8A9D',
