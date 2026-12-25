@@ -1,4 +1,4 @@
-const { wrAchieve, delAchieve, updAchieve } = require('@tool/message/achieve')
+const { wrAchieve, delAchieve, updAchieve, isAchieve } = require('@tool/message/achieve')
 const { runTime } = require('@tool/command/time')
 const { msgB } = require('@tool/message')
 const mes = require('@dict/message')
@@ -53,9 +53,11 @@ function submode(bld, obj, s, seB, acc) {
 
 	// ========= Лечение =========
 	// set
+	console.log(111, isAchieve(bld._id, acc?.submode?.[0], 'finish'))
 	if (
 		s.mois.humidity + s.cure.hysteresisJump < seB.hin &&
-		seB.tprd <= acc.tgt &&
+		// (seB.tprd <= acc.tgt) &&
+		isAchieve(bld._id, acc?.submode?.[0], 'finish') &&
 		(acc?.submode?.[0] === sm.cooling[0] ||
 			!acc?.submode?.[0] ||
 			(acc?.submode?.[0] === sm.heat[0] && seB.tout < seB.tprd + s.heat.differenceMax))
