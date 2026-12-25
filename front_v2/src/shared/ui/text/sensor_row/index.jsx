@@ -20,12 +20,17 @@ function TextSensRow({
   info,
   styleName = {},
 }) {
+  console.log(value);
   // Размеры
   const stl = dictSize?.[size] ?? {};
 
   // Значение
   const sign = unit == 'grad' && value > 0 ? '+' : '';
-  let content = sign + (value ?? '') + ' ' + (dictUnit?.[unit] ?? unit ?? '');
+  let content = sign + (value ?? '--') + ' ' + (dictUnit?.[unit] ?? unit ?? '');
+//   let content = '';
+//   if (value !== undefined && value !== null && value !== '--')
+//     content = sign + (value ?? '--') + ' ' + (dictUnit?.[unit] ?? unit ?? '');
+//   else content = '--';
 
   // Стили: выведен из работы/неисправность
   let cls = '';
