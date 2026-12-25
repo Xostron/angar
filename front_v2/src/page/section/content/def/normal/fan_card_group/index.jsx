@@ -16,10 +16,10 @@ function FanCardGroup({ idB, idS }) {
 
   const styleMainGrid = { gap: `${fans?.length == 0 ? '0px' : '12px'}` };
   const styleFans = {
-    gridTemplateColumns: `repeat(${fans?.length > 5 ? 5 : (fans?.length ?? 1)},1fr)`,
+    gridTemplateColumns: `repeat(${fans?.length > 6 ? 6 : (fans?.length ?? 1)},1fr)`,
   };
   const styleFansFC = {
-    gridTemplateColumns: `repeat(${fansFC?.length > 5 ? 5 : (fansFC?.length ?? 1)},1fr)`,
+    gridTemplateColumns: `repeat(${fansFC?.length > 6 ? 6 : (fansFC?.length ?? 1)},1fr)`,
   };
 
   return (
