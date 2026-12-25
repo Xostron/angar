@@ -36,7 +36,6 @@ export default function ChartTprd({ stl = {} }) {
   //   Конфиг для отрисовки графика
   function fnOption(tprd, tprds) {
     if (!tprds || tprds?.length === 0) return;
-    const xLabels = tprds.map((el, i) => `t${i + 1}`);
     // Трансформируем массив объектов из стора в отдельные массивы для каждого датчика
     const series = tprds.reduce(
       (acc, el, i) => {
@@ -123,6 +122,7 @@ export default function ChartTprd({ stl = {} }) {
       });
 
     // Конфиг для отрисовки столбчатой гистограммы
+    const xLabels = tprds.map((el, i) => `t${i + 1}`);
     const opt = {
       tooltip: {
         trigger: 'axis',
