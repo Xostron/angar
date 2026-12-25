@@ -12,7 +12,6 @@ export default function ChartTprd({ stl = {} }) {
   // Теперь данные выбираются синхронно в теле компонента на основе актуальных idB и idS
   const tprds = innerSec?.[idB]?.[idS]?.tprdChart;
   const tprd = innerSec?.[idB]?.[idS]?.tprd;
-  console.log(11, tprds);
   // Вычисляем loading прямо во время рендера без useState и useEffect!
   const isLoading = !tprds || tprds.length === 0;
 
