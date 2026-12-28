@@ -20,7 +20,6 @@ function SensIc({ value, state, code, size = '', unit, title, info }) {
   value = typeof value == 'number' ? +value.toFixed(1) : '';
   const sign = unit == 'grad' && value > 0 ? '+' : '';
   let content = sign + value;
-  console.log(11, content, value);
   // Стили: выведен из работы/неисправность
   let cls = '';
   if (state == 'off') {

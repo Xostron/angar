@@ -2,7 +2,12 @@ import { useState, useEffect, useReducer } from 'react';
 import './style.css';
 import useAuthStore from '@src/entities/store/auth';
 import useModalStore from '@src/entities/store/modal';
-import { useLocation, useMatches, useParams, useNavigate } from 'react-router-dom';
+import {
+  useLocation,
+  useMatches,
+  useParams,
+  useNavigate,
+} from 'react-router-dom';
 import useEquipStore from '@src/entities/store/equipment';
 import Login from './login';
 import useInputStore from '@src/entities/store/input';
@@ -27,13 +32,13 @@ const MONTHS = [
 ];
 
 export default function Header() {
-  const { buildingId: idB, type } = useParams();
+  const { buildingId: idB, type, sectionId: idS } = useParams();
   const [date] = useState(formatDate);
   const [time, setTime] = useState(formatTime);
   const [click, dispatch] = useReducer(clickReducer, { count: 0 });
   const navigate = useNavigate();
 
-  const title = useTitle(type);
+  const { title, subtitle } = useTitle(type, idB, idS);
 
   useEffect(() => {
     const id = setInterval(() => setTime(formatTime), 1000);
@@ -50,7 +55,10 @@ export default function Header() {
       <div className="header__logo" onClick={onReload} title="На главную">
         <img src="/icon/logo.svg" alt="Тента" width="104px" height="28px" />
       </div>
-      <div className="header__buildings">{title}</div>
+      <div className="header__buildings">
+        <span className="header__buildings_title">{title}</span>
+        <span className="header__buildings_subtitle">{subtitle}</span>
+      </div>
       <div className="header__time" onClick={dispatch} title="Сервис (3 клика)">
         <span className="header__date">{date}</span>
         <span className="header__time-val">{time}</span>
@@ -105,10 +113,14 @@ function formatTime() {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
-function useTitle(type) {
+function useTitle(type, idB, idS) {
   const matches = useMatches();
   const getNameSetting = useEquipStore((s) => s.getNameSetting);
-  const fct = useEquipStore((s) => s?.factory);
+  const cmp = useEquipStore((s) => s?.list?.[0]?.company);
+  const bld = useEquipStore((s) => s?.getBld(idB));
+  const sect = idS ? bld?.section?.find((el) => el._id == idS) : null;
+  console.log(23, idB, type, idS);
+  //   const fct = useEquipStore((s) => s?.factory);
   // Находим последний совпавший маршрут, у которого есть handle.title
   const currentMatch = [...matches]
     .reverse()
@@ -117,7 +129,27 @@ function useTitle(type) {
   const baseTitle = currentMatch?.handle?.title || '';
   const settingName = getNameSetting(type);
 
-  const title = settingName ? `${settingName}`.trim() : baseTitle;
+  let title = settingName ? `${settingName}`.trim() : baseTitle;
+  let subtitle = ``;
 
-  return title;
+  switch (title) {
+    case 'Мои склады':
+      title = `${cmp?.name ?? ''}`;
+      subtitle = baseTitle;
+      break;
+    case 'Склад':
+      title = `${bld?.name ?? ''}`;
+      subtitle = `Код склада: ${bld?.code}`;
+      break;
+    case 'Секция':
+      title = `${bld?.name ?? ''}`;
+      subtitle = `${sect?.name}`;
+      break;
+    default:
+      subtitle = title;
+      title = `${bld?.name ?? ''}`;
+      break;
+  }
+
+  return { title, subtitle };
 }
