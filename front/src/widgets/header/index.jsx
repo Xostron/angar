@@ -119,7 +119,6 @@ function useTitle(type, idB, idS) {
   const cmp = useEquipStore((s) => s?.list?.[0]?.company);
   const bld = useEquipStore((s) => s?.getBld(idB));
   const sect = idS ? bld?.section?.find((el) => el._id == idS) : null;
-  console.log(23, idB, type, idS);
   //   const fct = useEquipStore((s) => s?.factory);
   // Находим последний совпавший маршрут, у которого есть handle.title
   const currentMatch = [...matches]
