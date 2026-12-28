@@ -19,7 +19,7 @@ function sp(bldId, type, automode) {
 
 		if (!isNaN(acc?.cold?.tgtTprd) && acc?.cold?.tgtTprd !== null)
 			tprd = +acc?.cold?.tgtTprd?.toFixed(1)
-		else if (!isNaN(acc?.tprd) && acc?.tprd !== null) tprd = +acc?.tprd?.toFixed(1)
+		else if (!isNaN(acc?.tgt) && acc?.tgt !== null) tprd = +acc?.tgt?.toFixed(1)
 
 		const r = {
 			tprd,
@@ -27,7 +27,7 @@ function sp(bldId, type, automode) {
 			p: store.calcSetting?.[bldId]?.fan?.pressure?.p,
 			hin: acc.setting?.mois?.humidity,
 		}
-		// console.log(999, r, acc?.cold?.tgtTcnl)
+		// console.log(999, r, acc?.cold?.tgtTcnl, acc?.tprd, acc)
 		return r
 	}
 	// Обычный

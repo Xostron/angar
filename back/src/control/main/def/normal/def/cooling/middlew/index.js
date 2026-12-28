@@ -22,7 +22,7 @@ function submode(bld, obj, s, seB, acc) {
 	// reset
 	if (x2 - s.cooling.hysteresisIn > seB.tprd && acc?.submode?.[0] === sm.cooling2[0])
 		acc.submode = sm.cooling
-	// check
+	// Настройки
 	if (acc?.submode?.[0] === sm.cooling2[0]) {
 		acc.setting = {
 			cooling: s.cooling,
@@ -55,13 +55,20 @@ function submode(bld, obj, s, seB, acc) {
 	// set
 	if (
 		s.mois.humidity + s.cure.hysteresisJump < seB.hin &&
-		// (seB.tprd <= acc.tgt) &&
-		isAchieve(bld._id, acc?.submode?.[0], 'finish') &&
+		(seB.tprd <= acc.tgt || isAchieve(bld._id, acc?.submode?.[0], 'finish')) &&
 		(acc?.submode?.[0] === sm.cooling[0] ||
 			!acc?.submode?.[0] ||
-			(acc?.submode?.[0] === sm.heat[0] && seB.tout < seB.tprd + s.heat.differenceMax))
+			(acc?.submode?.[0] === sm.heat[0] && seB.tout < seB.tprd - s.cure.differenceMin))
 	) {
-		// console.log(3, 'cure set')
+		// console.log(
+		// 	3,
+		// 	'cure set',
+		// 	acc?.submode?.[0] === sm.heat[0] && seB.tout < seB.tprd - s.cure.differenceMin,
+		// 	seB.tout < seB.tprd - s.cure.differenceMin,
+		// 	seB.tout,
+		// 	seB.tprd,
+		// 	s.cure.differenceMin,
+		// )
 		acc.submode = sm.cure
 	}
 	// reset
