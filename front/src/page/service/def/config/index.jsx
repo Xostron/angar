@@ -1,334 +1,285 @@
-import { useState, useEffect } from 'react'
-import Btn from '@cmp/fields/btn'
-import Input from '@cmp/fields/input'
-import Switch from '@cmp/fields/switch'
-import { get, post, del } from '@tool/api/service'
-import { notification } from '@cmp/notification'
-import { pcDateTime, pcZoneLabel } from '@tool/datetime'
-import useEquipStore from '@store/equipment'
-import { useTimeStore } from '@store/time'
-import useSocketStore from '@store/socket'
+import { useEffect, useState } from 'react';
+import Button from '@src/shared/ui/button/btn';
+import Switch from '@src/shared/ui/button/switch';
+import { notification } from '@src/shared/ui/notification';
+import useEquipStore from '@src/entities/store/equipment';
+import useSocketStore from '@src/entities/store/socket';
+import { get, post, del } from '@src/providers/api/service';
+import { pcDateTime } from '@src/shared/tool/datetime';
+import style from '../../style.module.css';
 
 // Режимы запуска PC (поле mode файла data/config.json)
 const MODES = [
-	{ code: 'PROD', name: 'PROD - продакшн' },
-	{ code: 'DEV', name: 'DEV - разработка' },
-	{ code: 'READ', name: 'READ - только чтение' },
-]
+  { code: 'PROD', name: 'PROD — продакшн' },
+  { code: 'DEV', name: 'DEV — разработка' },
+  { code: 'READ', name: 'READ — только чтение' },
+];
 
+/**
+ * Раздел «Настройка PC»: код/режим/сокет, конфигурация оборудования,
+ * сохранение настроек на сервере, информация о сервере.
+ * Запросы идут на тот же origin (страница открыта на самом PC).
+ */
 export default function Config() {
-	const [file, setFile] = useState()
-	const apiInfo = useEquipStore((s) => s.apiInfo)
-	const timezone = useTimeStore((s) => s.timezone)
-	// Соединение с сервером по socket.io: null - событий ещё не было,
-	// true - подключено, false - связь потеряна (хранится в @socket/useSocket)
-	const socketOn = useSocketStore((s) => s.on)
-	// Зона PC: имя зоны и смещение от UTC (приходит в раме c_equip)
-	const zone = pcZoneLabel(apiInfo?.timezone ?? timezone, apiInfo?.offset)
-	const [statInfo, setStatInfo] = useState()
-	// Настройки PC (data/config.json)
-	const [code, setCode] = useState('')
-	const [mode, setMode] = useState(MODES[0].code)
-	const [socket, setSocket] = useState(true)
-	const [configLoading, setConfigLoading] = useState(false)
-	useEffect(() => {
-		get('stat')
-			.then((o) => {
-				console.log('stat',o)
-				setStatInfo(o)
-			})
-			.catch((e) => {
-				notification.error(e.message)
-			})
-	}, [])
-	// Загрузка настроек PC
-	useEffect(() => {
-		fetchConfig()
-	}, [])
+  const apiInfo = useEquipStore((s) => s.apiInfo);
+  const socketOn = useSocketStore((s) => s.on);
 
-	function fetchConfig() {
-		setConfigLoading(true)
-		get('config')
-			.then((o) => {
-				setCode(o?.code ?? '')
-				setMode(MODES.some((el) => el.code === o?.mode) ? o.mode : MODES[0].code)
-				setSocket(o?.socket ?? true)
-			})
-			.catch((e) => {
-				notification.error(e.message || 'Ошибка получения настроек PC', {
-					errorId: e.id,
-				})
-			})
-			.finally(() => setConfigLoading(false))
-	}
+  const [file, setFile] = useState(null);
+  const [code, setCode] = useState('');
+  const [mode, setMode] = useState(MODES[0].code);
+  const [socket, setSocket] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [stat, setStat] = useState(null);
 
-	function onSaveConfig() {
-		if (!code) {
-			notification.warning('Укажите код склада')
-			return
-		}
-		setConfigLoading(true)
-		post('config', { code, mode, socket })
-			.then((o) => {
-				setCode(o?.config?.code ?? code)
-				setMode(o?.config?.mode ?? mode)
-				setSocket(o?.config?.socket ?? socket)
-				notification.success('Настройки PC сохранены')
-			})
-			.catch((e) => {
-				notification.error(e.message || 'Ошибка сохранения настроек PC', {
-					errorId: e.id,
-				})
-			})
-			.finally(() => setConfigLoading(false))
-	}
-	
+  const fetchConfig = () => {
+    setLoading(true);
+    get('config')
+      .then((o) => {
+        setCode(o?.code ?? '');
+        setMode(MODES.some((el) => el.code === o?.mode) ? o.mode : MODES[0].code);
+        setSocket(o?.socket ?? true);
+      })
+      .catch((e) =>
+        notification.error(e.message || 'Ошибка получения настроек PC', {
+          errorId: e.id,
+        }),
+      )
+      .finally(() => setLoading(false));
+  };
 
-	// Стили для таблицы
-	const tableStyles = {
-		borderCollapse: 'collapse',
-		minWidth: '350px'
-	}
+  useEffect(() => {
+    fetchConfig();
+    get('stat')
+      .then(setStat)
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-	const cellStyles = {
-		padding: '4px 8px',
-		border: '1px solid #ccc'
-	}
-	
-	const cellStyles2 = {
-		padding: '4px 8px',
-		border: '1px solid #ccc',
-		display: 'flex',
-		justifyContent: 'space-between',
-	}
+  const onSaveConfig = () => {
+    if (!code) return notification.warning('Укажите код склада');
+    setLoading(true);
+    post('config', { code, mode, socket })
+      .then((o) => {
+        setCode(o?.config?.code ?? code);
+        setMode(o?.config?.mode ?? mode);
+        setSocket(o?.config?.socket ?? socket);
+        notification.success('Настройки PC сохранены');
+      })
+      .catch((e) =>
+        notification.error(e.message || 'Ошибка сохранения настроек PC', {
+          errorId: e.id,
+        }),
+      )
+      .finally(() => setLoading(false));
+  };
 
-	const headerCellStyles = {
-		...cellStyles,
-		fontWeight: 'bold'
-	}
+  const onEquipFile = () => {
+    if (!file) return notification.error('Файл не выбран');
+    const formData = new FormData();
+    formData.append('file', file);
+    post('file', formData)
+      .then(() => notification.success('Конфигурация оборудования установлена'))
+      .catch((e) =>
+        notification.error(
+          e.message || 'Ошибка установки конфигурации оборудования',
+          { errorId: e.id },
+        ),
+      );
+  };
 
-	const titleStyles = {
-		fontSize: '20px',
-		fontWeight: 'bold'
-	}
+  const onEquip = () => {
+    get('equipment')
+      .then(() => notification.success('Конфигурация оборудования обновлена'))
+      .catch((e) =>
+        notification.error(
+          e.message || 'Ошибка обновления конфигурации оборудования',
+          { errorId: e.id },
+        ),
+      );
+  };
 
-	// Статус сокет-подключения в «Информации о сервере»
-	const socketOkStyle = { color: '#1a7f37', fontWeight: 'bold' }
-	const socketErrStyle = { color: '#c00', fontWeight: 'bold' }
+  const onSaveSettings = () => {
+    post('settings')
+      .then(() => notification.success('Настройки сохранены на сервере'))
+      .catch((e) =>
+        notification.error(e.message || 'Ошибка сохранения настроек', {
+          errorId: e.id,
+        }),
+      );
+  };
 
-	return (
-		<>
-			<span style={titleStyles}>Настройка PC:</span>
-			<div className='page-service-row'>
-				<Input
-					value={code}
-					setValue={setCode}
-					auth={false}
-					keyboard='numeric'
-					placeholder='Код PC (например 2022-1)'
-				/>
-				<select
-					className='page-service-select'
-					value={mode}
-					onChange={(e) => setMode(e.target.value)}
-					disabled={configLoading}
-					title='Режим запуска PC'
-				>
-					{MODES.map((el) => (
-						<option key={el.code} value={el.code}>
-							{el.name}
-						</option>
-					))}
-				</select>
-				<span style={{ minWidth: '126px' }}>Сокет (socket.io):</span>
-				{/* <Switch value={socket} setValue={setSocket} title='Соединение по socket.io' /> */}
+  const onGetSettings = () => {
+    get('settings')
+      .then(() => notification.success('Настройки получены с сервера'))
+      .catch((e) =>
+        notification.error(e.message || 'Ошибка получения настроек', {
+          errorId: e.id,
+        }),
+      );
+  };
 
-				<label className='switch' style={{ minWidth: '90px' }}>
-					<input
-						type='checkbox'
-						checked={socket}
-						onChange={() => setSocket(!socket)}
-					/>
-					<span className='slider'>
-						<p>{socket ? 'Вкл' : 'Выкл'}</p>
-					</span>
-				</label>
-			</div>
-			<div className='page-service-row'>
-				<Btn
-					title={configLoading ? 'Загрузка...' : 'Сохранить'}
-					onClick={onSaveConfig}
-				/>
-				//<Btn title='Обновить настройки' onClick={fetchConfig} />
-			</div>
-			<hr />
-			<span style={titleStyles}>
-				Конфигурация оборудования:
-			</span>
-			<div className='page-service-row'>
-				<input
-					className='cell input auth-input'
-					type='file'
-					onChange={(e) => setFile(e.target.files[0])}
-				/>
-				<Btn title='Из файла' onClick={() => onEquipFile(file)} />
-				<Btn title='По сети' onClick={() => onEquip()} />
-			</div>
-			<hr/>
-			<span style={titleStyles}>
-				Управление настройками (Интернет-соединение):
-			</span>
-			<div className='page-service-row'>
-				<Btn title='Сохранить на сервере' onClick={() => onSaveSettings()} />
-				<Btn title='Получить с сервера' onClick={() => onGetSettings()} />
-			</div>
-			<hr />
-			<span style={titleStyles}>
-				Информация о сервере:
-			</span>
-			<table className='page-service-info' style={tableStyles}>
-				<tbody>
-					<tr>
-						<td style={headerCellStyles}>Версия API</td>
-						<td style={cellStyles}>{apiInfo?.back || '--'}</td>
-					</tr>
-					<tr>
-						<td style={headerCellStyles}>Версия WEB</td>
-						<td style={cellStyles}>{apiInfo?.front || '--'}</td>
-					</tr>
-					<tr>
-						<td style={headerCellStyles}>IP</td>
-						<td style={cellStyles}>{apiInfo?.ip || '--'}</td>
-					</tr>
-					<tr>
-						<td style={headerCellStyles}>ЦП</td>
-						<td style={cellStyles}>{apiInfo?.cpu || '--'}</td>
-					</tr>
-					<tr>
-						<td style={headerCellStyles}>API URI</td>
-						<td style={cellStyles}>{apiInfo?.apiUri || '--'}</td>
-					</tr>
-					<tr>
-						<td style={headerCellStyles}>Сокет</td>
-						<td style={cellStyles} title='Соединение front и сервера Angar по socket.io'>
-							<span
-								style={
-									socketOn === null
-										? undefined
-										: socketOn
-											? socketOkStyle
-											: socketErrStyle
-								}
-							>
-								{socketOn === null ? '--' : socketOn ? 'Успешно' : 'Не успешно'}
-							</span>
-						</td>
-					</tr>
-					<tr>
-						<td style={headerCellStyles}>Батарея</td>
-						<td style={cellStyles}>
-							{apiInfo?.battery?.status ? "От батареи ": "От сети "}
-							{apiInfo?.battery?.level ?( apiInfo?.battery?.level + ' %') : "--"}
-						</td>
-					</tr>
-					<tr>
-						<td style={headerCellStyles}>Статистика</td>
-						<td style={cellStyles2}>
-							<span>Стаутус: ВКЛ</span>
-							{/* <span>Стаутус: {statInfo?.status ? "ВКЛ" : 'ВЫКЛ'}</span> */}
-							<span>Документов: {statInfo?.count ? statInfo?.count : '-- '}</span>
-							<span>Размер:{statInfo?.formatted ? statInfo?.formatted : '-- '}</span>
-							<button title='Очистить' onClick={() => onClearStatistic()} >Очистить статистику</button>
-						</td>
-					</tr>
-					<tr>
-						<td style={headerCellStyles}>Дата</td>
-						<td style={cellStyles}>
-							{apiInfo?.date ? pcDateTime(apiInfo?.date) : '--'}
-							{zone ? ` (${zone})` : ''}
-						</td>
-					</tr>
-				</tbody>
-			</table>
-		</>
-	)
-}
+  const onClearStat = () => {
+    del('stat')
+      .then(() => {
+        notification.success('Документы статистики удалены');
+        setTimeout(() => window.location.reload(), 3000);
+      })
+      .catch((e) =>
+        notification.error(e.message || 'Ошибка очистки статистики', {
+          errorId: e.id,
+        }),
+      );
+  };
 
+  // Статус БД MongoDB (приходит в apiInfo.db)
+  const dbStatus = apiInfo?.db?.status;
+  const dbOk = dbStatus === 'active';
 
-function onEquipFile(file) {
-	if(!file) {
-		notification.error('Файл не выбран')
-		return
-	}
-	const formData = new FormData()
-	formData.append('file', file)
-	post('file', formData)
-		.then((o) => {
-			notification.success('Конфигурация оборудования установлена: ' + o.message)
-		})
-		.catch((e) => {
-			notification.error(
-				e.message || 'Ошибка установки конфигурации оборудования: ' + e.error || e.message,
-				{
-					errorId: e.id,
-				}
-			)
-		})
-}
+  return (
+    <div className={style.card}>
+      <div className={style.title}>Настройка PC</div>
+      <div className={style.row}>
+        <input
+          className={style.input}
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          placeholder="Код PC (например 2022-1)"
+          disabled={loading}
+        />
+        <select
+          className={style.select}
+          value={mode}
+          onChange={(e) => setMode(e.target.value)}
+          disabled={loading}
+        >
+          {MODES.map((el) => (
+            <option key={el.code} value={el.code}>
+              {el.name}
+            </option>
+          ))}
+        </select>
+        <Button
+          label={loading ? 'Загрузка...' : 'Сохранить'}
+          disabled={loading}
+          onClick={onSaveConfig}
+        />
+      </div>
 
-function onEquip() {
-	get('equipment')
-		.then((o) => {
-			if(o.result) {
-				notification.success('Конфигурация оборудования обновлена: ' + pcDateTime(o.result))
-			} else {
-				notification.success('Конфигурация оборудования обновлена: ' + JSON.stringify(o))
-			}
-		})
-		.catch((e) => {
-			notification.error(
-				e.message || 'Ошибка обновления конфигурации оборудования: ' + e.error || e.message,
-				{
-					errorId: e.id,
-				}
-			)
-		})
-}
+      <div className={style.row}>
+        <span style={{ minWidth: 160 }}>Соединение по socket.io:</span>
+        <Switch
+          value={socket}
+          setValue={() => setSocket((v) => !v)}
+          disabled={loading}
+        />
+        <span className={style.hint}>{socket ? 'Вкл' : 'Выкл'}</span>
+      </div>
 
-function onSaveSettings() {
-	post('settings')
-		.then((o) => {
-			notification.success('Настройки сохранены')
-		})
-		.catch((e) => {
-			notification.error(e.message || 'Ошибка сохранения настроек: ' + e.error || e.message)
-		})
-}
+      <hr className={style.hr} />
 
-function onGetSettings() {
-	get('settings')
-		.then((o) => {
-			notification.success('Настройки получены')
-		})
-		.catch((e) => {
-			notification.error(e.message || 'Ошибка получения настроек: ' + e.error || e.message)
-		})
-}
+      <div className={style.title} style={{ fontSize: 16 }}>
+        Конфигурация оборудования
+      </div>
+      <div className={style.row}>
+        <input
+          type="file"
+          className={style.input}
+          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+        />
+        <Button label="Из файла" onClick={onEquipFile} />
+        <Button label="По сети" onClick={onEquip} />
+      </div>
 
-function onClearStatistic() {
-	del('stat').then((o) => {
-		notification.success('Документы Статистики удалены', JSON.stringify(o))
-		setTimeout(() => {
-			window.location.reload();
-		}, 3000);
-	})
-	.catch((e) => {
-		notification.error(
-			e.message || 'Ошибка очистки статистики: ' + e.error || e.message,
-			{
-				errorId: e.id,
-			}
-		)
-	})
-	
+      <hr className={style.hr} />
+
+      <div className={style.title} style={{ fontSize: 16 }}>
+        Управление настройками (Интернет-соединение)
+      </div>
+      <div className={style.row}>
+        <Button label="Сохранить на сервере" onClick={onSaveSettings} />
+        <Button label="Получить с сервера" onClick={onGetSettings} />
+      </div>
+
+      <hr className={style.hr} />
+
+      <div className={style.title} style={{ fontSize: 16 }}>
+        Информация о сервере
+      </div>
+      <table className={style.info}>
+        <tbody>
+          <tr>
+            <th>Версия API</th>
+            <td>{apiInfo?.back || '--'}</td>
+          </tr>
+          <tr>
+            <th>Версия WEB</th>
+            <td>{apiInfo?.front || '--'}</td>
+          </tr>
+          <tr>
+            <th>IP</th>
+            <td className={style.mono}>{apiInfo?.ip || '--'}</td>
+          </tr>
+          <tr>
+            <th>ЦП</th>
+            <td>{apiInfo?.cpu || '--'}</td>
+          </tr>
+          <tr>
+            <th>API URI</th>
+            <td className={style.mono}>{apiInfo?.apiUri || '--'}</td>
+          </tr>
+          <tr>
+            <th>БД MongoDB</th>
+            <td>
+              {dbStatus ? (
+                <>
+                  <span className={dbOk ? style.ok : style.err}>
+                    {dbOk ? 'активна' : dbStatus}
+                  </span>
+                  {apiInfo?.db?.version ? (
+                    <span className={style.mono}> v{apiInfo.db.version}</span>
+                  ) : null}
+                </>
+              ) : (
+                '--'
+              )}
+            </td>
+          </tr>
+          <tr>
+            <th>Сокет</th>
+            <td>
+              {socketOn === null ? (
+                '--'
+              ) : socketOn ? (
+                <span className={style.ok}>Успешно</span>
+              ) : (
+                <span className={style.err}>Не успешно</span>
+              )}
+            </td>
+          </tr>
+          <tr>
+            <th>Батарея</th>
+            <td>
+              {apiInfo?.battery?.status ? 'От батареи ' : 'От сети '}
+              {apiInfo?.battery?.level ? `${apiInfo.battery.level} %` : '--'}
+            </td>
+          </tr>
+          <tr>
+            <th>Статистика</th>
+            <td className={style.row} style={{ marginBottom: 0 }}>
+              <span>Документов: {stat?.count ?? '--'}</span>
+              <span>Размер: {stat?.formatted ?? '--'}</span>
+              <Button label="Очистить" onClick={onClearStat} />
+            </td>
+          </tr>
+          <tr>
+            <th>Дата</th>
+            <td>
+              {apiInfo?.date ? pcDateTime(apiInfo.date) : '--'}
+              {apiInfo?.timezone ? ` (${apiInfo.timezone})` : ''}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
 }

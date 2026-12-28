@@ -1,36 +1,41 @@
-import { useEffect } from 'react'
-import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { useShallow } from 'zustand/react/shallow'
-import useEquipStore from '@store/equipment'
-import AlarmBar from '@src/cmp/alarm_bar'
-import Paging from './paging'
+import useInputStore from '@src/entities/store/input';
+import ScrollGrid from '@src/shared/ui/scroll_grid';
+import { useParams } from 'react-router-dom';
+import Outdoor from '@src/widgets/outdoor';
+import Sidebar from '@src/shared/ui/sidebar';
+import Indoor from '@src/widgets/aside_indoor';
+import AsideAlarm from '../../widgets/aside_alarm';
+import useEquipStore from '@src/entities/store/equipment';
+import ScardNormal from '@src/widgets/scard/def/normal';
+import defScard from '@src/widgets/scard';
+import stl from '../main/style.module.css';
 
-// Склад: список секций
-export default function Building({}) {
-	let { build } = useParams()
-	const bld = useEquipStore((s) => s.getCurB(build))
-	const setCurB = useEquipStore((s) => s.setCurB)
-	const sects = useEquipStore((s) => s.sections()) ?? []
-	const navigate = useNavigate()
-	const location = useLocation()
+// Склад: карточки секций
+const BuildingPage = () => {
+  const { buildingId: idB } = useParams();
 
-	// обновление страницы
-	useEffect(() => {
-		setCurB(bld)
-	}, [bld])
+  //   Карточки секций
+  const sCard = useInputStore((s) => s?.input?.sCard?.[idB]);
+  //   Тип склада
+  const bType = useEquipStore((s) => s.getBld(idB)?.type);
+  //   Карточка секции
+  const Scard = defScard?.[bType] ?? ScardNormal;
 
-	// Редирект на секции
-	useEffect(() => {
-		if (!sects || !sects.length) return
-		if (sects?.length > 1 || sects?.[0]?.buildingId != build) return
-		const path = `${location.pathname}/section/${sects?.[0]?._id}`.replace('//', '/')
-		navigate(path)
-	}, [sects])
+  return (
+    <main className={stl.main}>
+      <Sidebar>
+        <Outdoor />
+        <AsideAlarm idB={idB} />
+      </Sidebar>
+      <ScrollGrid size={`scard_${bType ?? 'normal'}`}>
+        {sCard &&
+          Object.values(sCard).map((el) => <Scard key={el?.idS} data={el} />)}
+      </ScrollGrid>
+      <Sidebar type="right">
+        <Indoor idB={idB} />
+      </Sidebar>
+    </main>
+  );
+};
 
-	return (
-		<>
-			<Paging idB={build} sects={sects} />
-			<AlarmBar />
-		</>
-	)
-}
+export default BuildingPage;

@@ -1,120 +1,103 @@
-import { useParams, useNavigate } from 'react-router-dom'
-import { useEffect } from 'react'
-import useEquipStore from '@store/equipment'
-import useOutputStore from '@store/output'
-import useInputStore from '@store/input'
-import useWarn from '@store/warn'
-import List from './list'
-import Menu from './menu'
-import Nav from './nav'
-import './style.css'
-import SubHead from './sub_head'
-import { rack, sty } from './fn'
-import def from './def'
+import { useParams } from 'react-router-dom';
+import { useMemo } from 'react';
+import { rack } from './fn';
+import useOutputStore from '@src/entities/store/output';
+import useInputStore from '@src/entities/store/input';
+import useEquipStore from '@src/entities/store/equipment';
+import useAuthStore from '@src/entities/store/auth';
+import style from './style.module.css';
+import Menu from '@src/widgets/menu_setting';
+import SettingContainer from './container';
+import CardSetting from './card_setting';
 
-//Настройки склада
-export default function Settings({}) {
-	const { type, build } = useParams()
-	// Выбранный продукт, чьи настройки хотят посмотреть
-	const prd = useOutputStore((s) => s.prd)
-	const stgV = useInputStore((s) => ({ getValueSetting: s.getValueSetting, build, type, prd }))
-	// EquipStore - Рама
-	// Склад
-	const curB = useEquipStore((s) => s.getCurB(build))
-	// Меню настроек
-	const kindList = useEquipStore((s) => s.getKindList(build))
+export default function SettingsPage() {
+  const { buildingId: idB, type } = useParams();
+  const isAuth = useAuthStore((s) => s.isAuth);
+  // ***************** Функции *****************
+  const getBld = useEquipStore((s) => s.getBld);
+  //  Калибровка клапанов
+  const setTune = useOutputStore((s) => s.setTune);
+  const tune = useOutputStore((s) => s.tune);
+  const sendTune = useOutputStore((s) => s.sendTune);
+  // Изменение, запись настроек, было ли изменение(для подсветки измененных значений)
+  const setSettingAu = useOutputStore((s) => s.setSettingAu);
+  const delRowSettingAu = useOutputStore((s) => s.delRowSettingAu);
+  const sendSettingAu = useOutputStore((s) => s.sendSettingAu);
+  const getValueSetting = useInputStore((s) => s?.getValueSetting);
+  const getHideValueSetting = useInputStore((s) => s.getHideValueSetting);
+  // skip - настройки которые необходимо скрыть|показать
+  const getSkip = useOutputStore((s) => s?.getSkip);
+  // Заводские настройки - Рама
+  const getFactory = useEquipStore((s) => s?.getFactory);
 
-	// ***************** Калибровка клапанов *****************
-	const bldType = useEquipStore((s) => s.list?.[curB]?.type)
-	// Рама секции + оборудование секции
-	const equipSect = useEquipStore((s) => s.list?.[curB]?.section)
-	const setTune = useOutputStore((s) => s.setTune)
-	const tune = useOutputStore((s) => s.tune)
-	const sendTune = useOutputStore((s) => s.sendTune)
-	// Пользовательские значения калибровки
-	const retainTune = useInputStore((s) => s.input?.retain?.[build]?.valve)
+  // ***************** Значения склада *****************
+  const inputStore = useInputStore((s) => s?.input);
+  //   Продукт склада
+  const prd = inputStore?.retain?.[idB]?.product?.code;
 
-	// Изменение, запись настроек, было ли изменение(для подсветки измененных значений)
-	const setSettingAu = useOutputStore((s) => s.setSettingAu)
-	const delRowSettingAu = useOutputStore((s) => s.delRowSettingAu)
-	const sendSettingAu = useOutputStore((s) => s.sendSettingAu)
-	const hasChanged = useOutputStore((s) => s.hasChangedSettingAu(build, type))
+  // Рама склада
+  const bld = useMemo(() => getBld(idB), [getBld, idB, type]);
+  //   hide - Настройки скрыть|показать
+  const skip = useMemo(
+    () => getSkip?.(idB, type, inputStore),
+    [getSkip, idB, type, inputStore],
+  );
+  //   Заводские значения
+  const fct = useMemo(
+    () => getFactory(skip, type, prd),
+    [getFactory, skip, type, prd],
+  );
 
-	// Продукт склада
-	const curPrd = useInputStore((s) => s.input?.retain?.[build]?.product?.code)
+  // Меню настроек
+  const bldType = bld?.type;
+  const equipSect = bld?.section;
 
-	// ***************** Спрятанные настройки *****************
-	// skip - настройки которые необходимо скрыть, настройки которые нужно показать
-	const skip = useOutputStore((s) => s.getSkip(build, type))
-	// Заводские настройки - Рама
-	const fct = useEquipStore((s) => s.getFactory(skip, type, prd?.code, curPrd))
-	// Окно подтверждения сохранения
-	const navigate = useNavigate()
-	// При переключении по навигации
-	const setLink = useWarn((s) => s.setLink)
-	// При переключении по навигации настроек
-	const warn = useWarn((s) => s.warn)
+  //   Пользовательские значения калибровки
+  const retainTune = inputStore?.retain?.[idB]?.valve;
 
-	const obj = {
-		type: 'warn',
-		title: `Сохранение`,
-		text: `Сохранить настройки?`,
-		default() {
-			navigate(this.path)
-		},
-		fnYes() {
-			sendSettingAu()
-			this.default()
-		},
-		fnNo() {
-			setSettingAu(null)
-			this.default()
-		},
-	}
+  // ***************** Экран - Меню *****************
+  if (type === 'general') return <Menu />;
 
-	useEffect(() => {
-		setLink({ action: onDialog, hasChanged: hasChanged })
-		return () => setLink(null)
-	}, [hasChanged])
+  // ***************** Экраны - Настроек *****************
+  const o = {
+    idB,
+    typeStg: type,
+    bldType,
+    prd,
+    fct,
+    retainTune,
+    tune,
+    equipSect,
+  };
 
-	// ***************** Экран - Меню *****************
-	if (type === 'menu') return <Menu />
+  //   Статичные данные для отображения настроек
+  // (иконка, текст, заводское значение, ед измерения, тип поля)
+  // Пользовательских значений тут нет, они вписываются по факту
+  // при рендере компонента
+  //  console.log(11, )
+  const data = rack(
+    o,
+    getHideValueSetting,
+    getValueSetting,
+    delRowSettingAu,
+    setSettingAu,
+    sendSettingAu,
+    setTune,
+  );
 
-	// ***************** Экраны - Настроек *****************
-	const o = {
-		fct,
-		bldType,
-		type,
-		build,
-		equipSect,
-		retainTune,
-		tune,
-		prd: prd?.code,
-		curPrd,
-	}
+  return (
+    <main className={style.main}>
+      <SettingContainer
+        sendSettingAu={sendSettingAu}
+        sendTune={sendTune}
+        typeStg={type}
+      >
+        {data.list.map((el, i) => (
+          <CardSetting key={i} el={el} typeStg={type} isAuth={isAuth} />
+        ))}
+      </SettingContainer>
 
-	const data = rack(o, stgV, delRowSettingAu, setSettingAu, sendSettingAu, sendTune, onSwitch)
-	// ***************** Стили *****************
-	const sumStg = kindList.length + def.length
-	const { st, stl, sth, stn } = sty(data, sumStg)
-	return (
-		<main className='sett' style={st}>
-			<SubHead title={data.title} head={data.head} st={sth} dataWarn={data.warn} />
-			<List list={data?.list} st={stl} />
-			<Nav st={stn} cur={type} dialog={onDialog} hasChanged={hasChanged} />
-		</main>
-	)
-
-	// Вызов окна подтверждения
-	function onDialog(path) {
-		warn({ ...obj, path }, 'warn')
-	}
-	// Вкл/выкл калибровку клапанов - Обработчик Switch
-	function onSwitch(vlv, val) {
-		if (!val) {
-			setTune({ ...vlv, _stage: null })
-			return
-		}
-		setTune({ ...vlv, _stage: 'begin', _build: build })
-	}
+      <Menu type="nav" />
+    </main>
+  );
 }

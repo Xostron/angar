@@ -1,35 +1,23 @@
-import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import Person from '@cmp/person'
-import Turn from '@cmp/turn'
-import List from './list'
-import Btn from '@cmp/fields/btn'
-import useAuthStore from '@store/auth'
-import { sReset } from '@socket/emit'
-import './style.css'
+import useInputStore from '@src/entities/store/input';
+import DescContainer from './desc_container';
+import SignalContainer from './signal_container';
+import IncidentItem from '@src/entities/incident_item';
+import style from './style.module.css';
+import { useParams } from 'react-router-dom';
 
-//Информация по сигналам
-export default function Signal({}) {
-	const { isAuth } = useAuthStore()
-	const { build } = useParams()
-	return (
-		<main className='signal'>
-			<Turn cls='s-turn' />
-			<p className='title' style={{ gridArea: '1/2/2/3' }}>
-				Сигналы
-			</p>
-			<Person cls='s-person' style={{ justifySelf: 'flex-end' }} />
-			<List />
-			{isAuth && (
-				<Btn
-					title='Сброс аварии'
-					cls='s-reset'
-					icon='/img/signal/reset.svg'
-					onClick={(_) => {
-						sReset({ buildingId: build })
-						console.log('reset+')
-					}}
-				/>
-			)}
-		</main>
-	)
-}
+const SignalPage = () => {
+  const { buildingId } = useParams();
+  const signal = useInputStore((s) => s?.alarm?.signal?.[buildingId]);
+
+  return (
+    <main className={style.container}>
+      <SignalContainer stl={{ width: '1176px', height: '882px' }}>
+        {!!signal?.length &&
+          signal.map((el) => <IncidentItem key={el.uid} data={el} />)}
+      </SignalContainer>
+      <DescContainer stl={{ width: '750px', height: '882px' }}></DescContainer>
+    </main>
+  );
+};
+
+export default SignalPage;

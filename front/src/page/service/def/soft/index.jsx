@@ -1,54 +1,112 @@
-import Btn from '@cmp/fields/btn'
-import { get } from '@tool/api/service'
-import { notification } from '@cmp/notification'
-import Terminal from './terminal'
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Button from '@src/shared/ui/button/btn';
+import Switch from '@src/shared/ui/button/switch';
+import { notification } from '@src/shared/ui/notification';
+import { get } from '@src/providers/api/service';
+import style from '../../style.module.css';
 
+// Строк лога в одном запросе
+const LINES = 300;
+// Период автообновления лога, мс
+const PERIOD = 1000;
+
+/**
+ * Раздел «Управление ПО»: обновление, pm2 restart/flush, лог PC (pm2 logs).
+ * Терминал занимает всю доступную высоту.
+ */
 export default function Soft() {
-	return (
-		<>
-			<div className='page-service-row'>Первоначальная настройка. Обновить - Пересобрать - Сохранить (! Не забудь настроить сначала ip) </div>
-			<div className='page-service-row'>
-				<Btn title='Обновить ПО' onClick={() => onUptSoft()} />
-				<Btn title='Перезапуск PM2' onClick={() => onPm2('restart')} />
-				<Btn title='Очистка логов PM2' onClick={() => onPm2('flush')} />
-			</div>
-			<Terminal />
-		</>
-	)
-}
+  const [text, setText] = useState('');
+  const [auto, setAuto] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const box = useRef(null);
+  const busy = useRef(false);
+  const autoRef = useRef(false);
 
-function onNpm() {
-	get('build')
-		.then((result) => {
-			notification.success('Сборка проекта запущена подождите 10-20 секунд')
-		})
-		.catch((e) => {
-			notification.error(e.message || 'Ошибка сборки проекта', {
-				errorId: e.id,
-			})
-		})
-}
+  useEffect(() => {
+    autoRef.current = auto;
+  }, [auto]);
 
-function onPm2(cmd='restart') {
-	get('pm2/'+cmd)
-		.then((result) => {
-			notification.success('Команда pm2 запущена подождите 10-20 секунд')
-		})
-		.catch((e) => {
-			notification.error(e.message || 'Ошибка выполнения команды pm2'+cmd, {
-				errorId: e.id,
-			})
-		})
-}
+  const toBottom = () => {
+    const el = box.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  };
 
-function onUptSoft() {
-	get('upt_soft')
-		.then((result) => {
-			notification.success('Обновление ПО запущено')
-		})
-		.catch((e) => {
-			notification.error(e.message || 'Ошибка обновления ПО', {
-				errorId: e.id,
-			})
-		})
+  const fetchLog = useCallback((scroll) => {
+    if (busy.current) return;
+    busy.current = true;
+    setLoading(true);
+    get(`log?lines=${LINES}`)
+      .then((o) => {
+        setText(o?.log ?? '');
+        if (scroll) setTimeout(toBottom, 0);
+      })
+      .catch((e) => {
+        const message = e?.message || 'Ошибка получения лога PC';
+        setText(`[ошибка] ${message}`);
+        if (!autoRef.current) notification.error(message, { errorId: e?.id });
+      })
+      .finally(() => {
+        busy.current = false;
+        setLoading(false);
+      });
+  }, []);
+
+  useEffect(() => {
+    fetchLog(true);
+  }, [fetchLog]);
+
+  useEffect(() => {
+    if (!auto) return;
+    const timer = setInterval(() => fetchLog(true), PERIOD);
+    return () => clearInterval(timer);
+  }, [auto, fetchLog]);
+
+  const run = (code, okText) => {
+    get(code)
+      .then(() => notification.success(okText))
+      .catch((e) =>
+        notification.error(e.message || `Ошибка: ${code}`, { errorId: e.id }),
+      );
+  };
+
+  return (
+    <div className={`${style.card} ${style.cardGrow}`}>
+      <div className={style.title}>Управление ПО</div>
+      <div className={style.row}>
+        <Button
+          label="Обновить ПО"
+          onClick={() => run('upt_soft', 'Обновление ПО запущено')}
+        />
+        <Button
+          label="Перезапуск PM2"
+          onClick={() =>
+            run('pm2/restart', 'Команда pm2 restart запущена (10-20 сек)')
+          }
+        />
+        <Button
+          label="Очистка логов PM2"
+          onClick={() => run('pm2/flush', 'Команда pm2 flush запущена')}
+        />
+      </div>
+
+      <hr className={style.hr} />
+
+      <div className={style.title} style={{ fontSize: 16 }}>
+        Лог PC (pm2 logs)
+      </div>
+      <div className={style.row}>
+        <Button
+          label={loading ? 'Загрузка...' : 'Обновить'}
+          onClick={() => fetchLog(true)}
+        />
+        <Button label="Вниз" onClick={toBottom} />
+        <Button label="Очистить" onClick={() => setText('')} />
+        <Switch value={auto} setValue={() => setAuto((v) => !v)} />
+        <span className={style.hint}>{auto ? 'Авто' : ''}</span>
+      </div>
+      <pre className={`${style.terminal} ${style.terminalGrow}`} ref={box}>
+        {text || 'Логи не получены'}
+      </pre>
+    </div>
+  );
 }

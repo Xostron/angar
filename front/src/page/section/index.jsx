@@ -1,32 +1,35 @@
-import { useEffect } from 'react'
-import { useParams } from 'react-router-dom'
-import useEquipStore from '@store/equipment'
-import Sidebar from './sidebar'
-import Nav from '@cmp/nav'
-import DefSection from './def'
+import ScrollGrid from '@src/shared/ui/scroll_grid';
+import { useParams } from 'react-router-dom';
+import Outdoor from '@src/widgets/outdoor';
+import Sidebar from '@src/shared/ui/sidebar';
+import Indoor from '@src/widgets/aside_indoor';
+import AsideAlarm from '../../widgets/aside_alarm';
+import useEquipStore from '@src/entities/store/equipment';
+import defSection from './content';
+import stl from '../main/style.module.css';
 
-//Подробная информация по секции
-export default function Sect({}) {
-	const { sect, build } = useParams()
-	const getCurB = useEquipStore((s) => s.getCurB)
-	const getCurS = useEquipStore((s) => s.getCurS)
-	const section = useEquipStore((s) => s.section())
-	const setCurB = useEquipStore((s) => s.setCurB)
-	const setCurS = useEquipStore((s) => s.setCurS)
-	const type = useEquipStore((s) => s.getType(build))
-	// обновление страницы
-	useEffect(() => {
-		setCurB(getCurB(build))
-		setCurS(getCurS(sect))
-	}, [sect, getCurB(build)])
+// Склад: карточки секций
+const SectionPage = () => {
+  const { buildingId: idB, sectionId: idS } = useParams();
 
-	if (!section) return null
-	
-	return (
-		<>
-			<Nav cur={sect}  ph='section' />
-			<Sidebar />
-			<DefSection type={type} />
-		</>
-	)
-}
+  //   Тип склада
+  const bType = useEquipStore((s) => s.getBld(idB)?.type);
+  const Sec = defSection?.[bType];
+
+  return (
+    <main className={stl.main}>
+      <Sidebar>
+        <Outdoor />
+        <AsideAlarm idB={idB} />
+      </Sidebar>
+
+      {Sec && <Sec idB={idB} idS={idS} />}
+
+      <Sidebar type="right">
+        <Indoor idB={idB} />
+      </Sidebar>
+    </main>
+  );
+};
+
+export default SectionPage;

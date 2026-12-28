@@ -1,46 +1,7 @@
-import def from '../def/index'
-import listVlv from '../def/tuneup/fn'
-import setting from './row'
-
-/**
- * Конфиг grid сетки для таблиц настроек
- * @param {*} data
- * @param {*} sum Количество настроек
- * @returns
- */
-function sty(data, sum) {
-	const col = data.head.length
-	const ll = data.list.length
-
-	// Страница
-	const st = {
-		gridTemplateColumns: `var(--fsz180) repeat(${col + 1}, 1fr)  var(--fsz300)`,
-		gridTemplateRows: `auto repeat(2, auto) auto`,
-	}
-
-	// Таблица
-	// const firstCell = `calc(100% - ${col} * var(--fsz180) - ${col} * var(--fsz10))`
-	const stl = {
-		gridArea: `2/2/2/${col + 3}`,
-		gridTemplateColumns: `auto repeat(${col}, var(--fsz180))`,
-		// gridTemplateRows: `repeat(${ll},var(--fsz65))`,
-		gridTemplateRows: `repeat(${ll}, minmax(var(--fsz65), max-content))`,
-	}
-
-	// Заголовок
-	const sth = {
-		gridArea: `1/2/2/${col + 3}`,
-		gridTemplateColumns: `auto repeat(${col}, var(--fsz180))`,
-	}
-
-	// Боковая панель навигации
-	const stn = {
-		gridArea: `2/${col + 3}/3/${col + 4}`,
-		gridTemplateColumns: 'repeat(2, 1fr)',
-		gridTemplateRows: `repeat(${~~(sum / 2 + 1)}, var(--fsz65))`,
-	}
-	return { st, stl, sth, stn }
-}
+// import def from '../def/index';
+import listVlv from '../def/tuneup';
+import setting from './card';
+import fnTransformGroup from './transform_group';
 
 /**
  * Формирование таблицы
@@ -63,73 +24,43 @@ function sty(data, sum) {
  * @param {*} prd
  * @returns
  */
-function rack(obj, stgV, delRowSettingAu, setSettingAu, sendSettingAu, sendTune, onSwitch) {
-	const {
-		fct,
-		bldType,
-		type: code,
-		build: buildingId,
-		equipSect,
-		retainTune,
-		tune,
-		prd,
-		curPrd,
-		// show,
-		// skip
-	} = obj
+function rack(
+  obj,
+  getHideValueSetting,
+  getValueSetting,
+  delRowSettingAu,
+  setSettingAu,
+  sendSettingAu,
+  setTune,
+) {
+  const { idB, typeStg, bldType, prd, fct, retainTune, tune, equipSect } = obj;
 
-	const data = { head: [], list: [] }
-	// Настройка: Калибровка клапанов
-	if (code === 'tuneup' && bldType !== 'cold') {
-		const d = def[code]
-		d.list = listVlv(equipSect, retainTune, tune, onSwitch)
-		d.warn = { ...d.warn, fnYes: sendTune }
-		return d
-	}
-	// Остальные настройки
-	// Настройки из БД
-	// Заголовок страницы
-	data.title = { name: fct?.name, bName: 'Сохранить' }
+  const data = { list: [] };
+  // Настройка: Калибровка клапанов
+  if (typeStg === 'tuneup' && bldType !== 'cold') {
+    const d = {};
+    d.list = listVlv(idB, equipSect, retainTune, tune, setTune, typeStg);
+    return d;
+  }
 
-	// Строки с настройками
-	data.list = setting(
-		fct?.list,
-		code,
-		buildingId,
-		stgV,
-		delRowSettingAu,
-		setSettingAu,
-		sendSettingAu,
-		prd === curPrd,
-	)
-	// console.log(data.list)
-	// Максимальное кол-во ячеек в строке (для правильной css отрисовки)
-	const max = Math.max(...data.list.map((el) => el?.length))
-	// Название колонок: "Значения","Заводские","Ед. измерения"
-	data.head = fnHead(code, max)
+  // Для настройки typeStg собираем поля и значения
+  data.list = setting(
+    idB,
+    typeStg,
+    prd,
+    fct?.list,
+    getHideValueSetting,
+    getValueSetting,
+    delRowSettingAu,
+    setSettingAu,
+    sendSettingAu,
+  );
 
-	// Окно подтверждения warn
-	data.warn = {
-		type: 'warn',
-		title: `${fct?.name}`,
-		text: `Сохранить настройки?`,
-		fnYes: sendSettingAu,
-		code,
-	}
-	return data
+  // Конечная группировка настроек typeStg
+  // Формирование group, hide
+  data.list = fnTransformGroup(data.list);
+
+  return data;
 }
 
-export { sty, rack }
-
-function fnHead(code, max) {
-	switch (code) {
-		// Настройка "Время работы" (таймеры запретов)
-		case 'idle':
-		case 'idleCold':
-			return ['Начало', 'Конец', '']
-
-		// По-умолчанию
-		default:
-			return ['Значения', 'Заводские', 'Ед. измерения'].slice(0, max - 1)
-	}
-}
+export { rack };

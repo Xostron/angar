@@ -1,237 +1,141 @@
-import { useEffect, useMemo, useState } from 'react'
-import Btn from '@cmp/fields/btn'
-import useWarn from '@store/warn'
-import useEquipStore from '@store/equipment'
-import { useTimeStore } from '@store/time'
-import { pcZoneLabel } from '@tool/datetime'
-import { get, post } from '@tool/api/service'
-import { notification } from '@cmp/notification'
+import { useEffect, useMemo, useState } from 'react';
+import Button from '@src/shared/ui/button/btn';
+import { notification } from '@src/shared/ui/notification';
+import useEquipStore from '@src/entities/store/equipment';
+import { get, post } from '@src/providers/api/service';
+import style from '../../style.module.css';
 
+/**
+ * Раздел «Управление PC»: перезагрузка/выключение терминала, синхронизация
+ * времени, установка часового пояса, закрытие браузера-киоска.
+ * Запросы идут на тот же origin (страница открыта на самом PC).
+ */
 export default function Pc() {
-	const warn = useWarn((s) => s.warn)
-	const clear = useWarn((s) => s.clear)
-	// Зона PC: из рамы оборудования (apiInfo), до первой рамы — из стора времени
-	const apiInfo = useEquipStore((s) => s.apiInfo)
-	const storeZone = useTimeStore((s) => s.timezone)
-	const current = apiInfo?.timezone || storeZone || ''
-	// Список зон и выбранное в списке значение
-	const [zones, setZones] = useState([])
-	const [zone, setZone] = useState('')
-	const [zoneLoading, setZoneLoading] = useState(false)
+  const apiInfo = useEquipStore((s) => s.apiInfo);
+  const current = apiInfo?.timezone || '';
 
-	// Группировка зон по региону (Europe, Asia, ...) для optgroup
-	const zoneGroups = useMemo(() => {
-		const groups = new Map()
-		zones.forEach((el) => {
-			const region = el.includes('/') ? el.split('/')[0] : 'Прочее'
-			if (!groups.has(region)) groups.set(region, [])
-			groups.get(region).push(el)
-		})
-		return [...groups.entries()]
-	}, [zones])
+  const [zones, setZones] = useState([]);
+  const [zone, setZone] = useState('');
+  const [busy, setBusy] = useState(false);
 
-	// Список доступных поясов + текущий пояс PC
-	function fetchZones() {
-		setZoneLoading(true)
-		get('timezone')
-			.then((o) => {
-				const list = Array.isArray(o?.zones) ? o.zones : []
-				const cur = o?.current || current
-				setZones(list)
-				setZone(list.includes(cur) ? cur : '')
-			})
-			.catch((e) => {
-				notification.error(
-					e.message || 'Ошибка получения списка часовых поясов',
-					{ errorId: e.id },
-				)
-			})
-			.finally(() => setZoneLoading(false))
-	}
+  const zoneGroups = useMemo(() => {
+    const groups = new Map();
+    zones.forEach((el) => {
+      const region = el.includes('/') ? el.split('/')[0] : 'Прочее';
+      if (!groups.has(region)) groups.set(region, []);
+      groups.get(region).push(el);
+    });
+    return [...groups.entries()];
+  }, [zones]);
 
-	// Установка выбранного пояса на PC
-	function onSetZone() {
-		if (!zone) {
-			notification.warning('Выберите часовой пояс')
-			return
-		}
-		if (zone === current) {
-			notification.warning('Этот часовой пояс уже установлен')
-			return
-		}
-		setZoneLoading(true)
-		post('timezone', { zone })
-			.then((o) => {
-				const tz = o?.zone || zone
-				const offset = typeof o?.offset === 'number' ? o.offset : undefined
-				// Не ждём следующую раму оборудования — сразу обновляем зону PC в сторах
-				useEquipStore.setState((s) => ({
-					apiInfo:
-						offset === undefined
-							? { ...s.apiInfo, timezone: tz }
-							: { ...s.apiInfo, timezone: tz, offset },
-				}))
-				useTimeStore.setState(
-					offset === undefined ? { timezone: tz } : { timezone: tz, offset },
-				)
-				notification.success(
-					`Часовой пояс установлен: ${pcZoneLabel(tz, offset ?? apiInfo?.offset)}`,
-				)
-			})
-			.catch((e) => {
-				notification.error(
-					e.data?.error || e.message || 'Ошибка установки часового пояса',
-					{ errorId: e.id },
-				)
-			})
-			.finally(() => setZoneLoading(false))
-	}
+  const run = (code, okText) => {
+    setBusy(true);
+    return get(code)
+      .then(() => notification.success(okText))
+      .catch((e) =>
+        notification.error(e.message || `Ошибка: ${code}`, { errorId: e.id }),
+      )
+      .finally(() => setBusy(false));
+  };
 
-	// Список поясов нужен сразу при открытии раздела
-	useEffect(() => {
-		fetchZones()
-	}, [])
+  const fetchZones = () => {
+    get('timezone')
+      .then((o) => {
+        const list = Array.isArray(o?.zones) ? o.zones : [];
+        const cur = o?.current || current;
+        setZones(list);
+        setZone(list.includes(cur) ? cur : '');
+      })
+      .catch((e) =>
+        notification.error(e.message || 'Ошибка получения часовых поясов', {
+          errorId: e.id,
+        }),
+      );
+  };
 
-	return (
-		<>
-			<div className='page-service-row'>
-				{/* <Btn title='AutoLogin On' onClick={() => onAL(true, warn, clear)} /> */}
-				{/* <Btn title='AutoLogin Off' onClick={() => onAL(false, warn, clear)} /> */}
-				<Btn title='Презагрузка PC' onClick={() => onReboot()} />
-				<Btn title='Выключение PC' onClick={() => onShutdown()} />
-			</div>
-			<div className='page-service-row'>
-				<Btn title='Установить дату и время ' onClick={() => onSetDateTime(warn, clear)} />
-				<Btn title='Синхронизировать дату и время (Интернет!)' onClick={() => syncTime()} />
-			</div>
-			<span style={titleStyle}>
-				Часовой пояс: <span style={zoneInfoStyle}>{current ? pcZoneLabel(current, apiInfo?.offset) : '—'}</span>
-			</span>
-			<div className='page-service-row'>
-				<select
-					className='page-service-select'
-					value={zone}
-					onChange={(e) => setZone(e.target.value)}
-					disabled={zoneLoading || !zones.length}
-				>
-					<option value=''>— выберите часовой пояс —</option>
-					{zoneGroups.map(([region, list]) => (
-						<optgroup key={region} label={region}>
-							{list.map((el) => (
-								<option key={el} value={el}>
-									{el}
-								</option>
-							))}
-						</optgroup>
-					))}
-				</select>
-				<Btn title='Установить часовой пояс' onClick={onSetZone} />
-				<Btn
-					title={zoneLoading ? 'Загрузка...' : 'Обновить список'}
-					onClick={fetchZones}
-				/>
-			</div>
-			<div className='page-service-row'>
-				<Btn title='Перезагрузка Браузера ' onClick={() => closeChrome()} />
-			</div>
-		</>
-	)
-}
+  useEffect(() => {
+    fetchZones();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-const titleStyle = { fontSize: '20px', fontWeight: 'bold' }
-const zoneInfoStyle = { fontSize: '16px' }
+  const onSetZone = () => {
+    if (!zone) return notification.warning('Выберите часовой пояс');
+    if (zone === current)
+      return notification.warning('Этот часовой пояс уже установлен');
+    setBusy(true);
+    post('timezone', { zone })
+      .then((o) =>
+        notification.success(`Часовой пояс установлен: ${o?.zone || zone}`),
+      )
+      .catch((e) =>
+        notification.error(
+          e.data?.error || e.message || 'Ошибка установки часового пояса',
+          { errorId: e.id },
+        ),
+      )
+      .finally(() => setBusy(false));
+  };
 
-// function onAL(enable, warn, clear) {
-// 	const msg = enable ? 'включить' : 'выключить'
-// 	const o = {
-// 		type: 'attention',
-// 		title: `Подтверждение действия`,
-// 		text: `Вы уверены, что хотите ${msg} автоматический вход?`,
-// 	}
-// 	function fnYes() {
-// 		const endpoint = enable ? 'auto_login/true' : 'auto_login/false'
-// 		const errorMessage = enable
-// 			? 'Ошибка включения автоматического входа'
-// 			: 'Ошибка выключения автоматического входа'
-// 		get(endpoint)
-// 			.then((result) => {
-// 				notification.success("AutoLogin действие выполнено")
-// 			})
-// 			.catch((e) => {
-// 				notification.error(e.message || errorMessage, { errorId: e.id })
-// 			})
-// 			.finally(() => {
-// 				clear()
-// 			})
-// 	}
-// 	warn(o, 'warn', fnYes)
-// }
+  return (
+    <div className={style.card}>
+      <div className={style.title}>Управление PC</div>
 
-function onReboot() {
-	get('reboot')
-		.then((result) => {
-			notification.success('Перезагрузка устройства запущена')
-		})
-		.catch((e) => {
-			notification.error(e.message || 'Ошибка перезагрузки устройств', {
-				errorId: e.id,
-			})
-		})
-}
+      <div className={style.row}>
+        <Button
+          label="Перезагрузка PC"
+          disabled={busy}
+          onClick={() => run('reboot', 'Перезагрузка устройства запущена')}
+        />
+        <Button
+          label="Выключение PC"
+          disabled={busy}
+          onClick={() => run('shutdown', 'Выключение устройства запущено')}
+        />
+      </div>
 
-function onShutdown() {
-	get('shutdown')
-		.then((result) => {
-			notification.success('Выключение. устройства запущено')
-		})
-		.catch((e) => {
-			notification.error(e.message || 'Ошибка перезагрузки устройств', {
-				errorId: e.id,
-			})
-		})
-}
-function closeChrome() {
-	get('close_chrom')
-		.then((result) => {
-			notification.success('Закрытие браузера.')
-		})
-		.catch((e) => {
-			notification.error(e.message || 'Ошибка Закрытия браузера', {
-				errorId: e.id,
-			})
-		})
-}
+      <div className={style.row}>
+        <Button
+          label="Синхронизировать время (Интернет!)"
+          disabled={busy}
+          onClick={() => run('sync_time', 'Синхронизация времени завершена')}
+        />
+        <Button
+          label="Перезагрузка браузера"
+          disabled={busy}
+          onClick={() => run('close_chrom', 'Закрытие браузера запущено')}
+        />
+      </div>
 
-function syncTime() {
-	get('sync_time')
-		.then((result) => {
-			notification.success('Синхронизация времени завершена')
-		})
-		.catch((e) => {
-			notification.error(e.message || 'Ошибка синхронизации времени', {
-				errorId: e.id,
-			})
-		})
-}
+      <hr className={style.hr} />
 
-function onSetDateTime(warn, clear) {
-	const o = {
-		type: 'datetime',
-		title: 'Установка даты и времени',
-		onSave: (formattedDateTime) => {
-			post('set_time', { dt: formattedDateTime })
-				.then((result) => {
-					notification.success('Время и дата успешно установлены')
-				})
-				.catch((e) => {
-					notification.error(e.message || 'Ошибка установки времени и даты', {
-						errorId: e.id,
-					})
-				})
-				.finally(() => {
-					clear()
-				})
-		},
-	}
-	warn(o, 'datetime')
+      <div className={style.title} style={{ fontSize: 16 }}>
+        Часовой пояс: <span className={style.mono}>{current || '—'}</span>
+      </div>
+      <div className={style.row}>
+        <select
+          className={style.select}
+          value={zone}
+          onChange={(e) => setZone(e.target.value)}
+          disabled={busy || !zones.length}
+        >
+          <option value="">— выберите часовой пояс —</option>
+          {zoneGroups.map(([region, list]) => (
+            <optgroup key={region} label={region}>
+              {list.map((el) => (
+                <option key={el} value={el}>
+                  {el}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+        <Button label="Установить часовой пояс" disabled={busy} onClick={onSetZone} />
+        <Button
+          label={busy ? 'Загрузка...' : 'Обновить список'}
+          disabled={busy}
+          onClick={fetchZones}
+        />
+      </div>
+    </div>
+  );
 }

@@ -1,39 +1,43 @@
-import { useEffect } from 'react'
-import { useParams } from 'react-router-dom'
-import Header from '@src/cmp/header'
-import def from './def'
-import './style.css'
-import Nav from './nav'
-import useServiceStore from '@store/service'
+import { useParams } from 'react-router-dom';
+import Nav from './nav';
+import Network from './def/network';
+import Soft from './def/soft';
+import Config from './def/config';
+import Pc from './def/pc';
+import Ping from './def/ping';
+import Journal from './def/journal';
+import style from './style.module.css';
 
-function Service({ header = false }) {
-	const { type } = useParams()
-	const fetchNetInfo = useServiceStore((s) => s.fetchNetInfo)
-	const Content = def[type]
+// Карта разделов: код маршрута -> компонент
+const DEF = {
+  1: Network,
+  2: Config,
+  3: Soft,
+  4: Pc,
+  ping: Ping,
+  journal: Journal,
+};
 
-	useEffect(() => {
-		fetchNetInfo()
-	}, [])
+/**
+ * Страница «Сервис»: управление терминалом PC.
+ * Разделы: сеть, ПО, настройка PC, управление PC.
+ */
+export default function ServicePage() {
+  const { type } = useParams();
+  const Content = DEF[type];
 
-	return (
-		<>
-			{header && <Header />}
-			<main className='page-service-main'>
-				<section className='page-service'>
-					{Content ? (
-						<Content />
-					) : (
-						<div style={{ padding: '20px', textAlign: 'center' }}>
-							<span style={{ fontSize: '18px', color: '#888' }}>
-								Раздел не найден
-							</span>
-						</div>
-					)}
-				</section>
-				<Nav />
-			</main>
-		</>
-	)
+  return (
+    <main className={style.main}>
+      <div className={style.content}>
+        {Content ? (
+          <Content />
+        ) : (
+          <div className={style.card}>
+            <span className={style.hint}>Раздел не найден</span>
+          </div>
+        )}
+      </div>
+      <Nav current={type} />
+    </main>
+  );
 }
-
-export default Service

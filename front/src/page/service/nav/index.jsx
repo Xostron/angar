@@ -1,46 +1,38 @@
-import Item from './item'
+import { NavLink } from 'react-router-dom';
+import style from '../style.module.css';
 
-export default function Nav() {
-	return (
-		<nav className='page-service-nav'>
-			{lists.map((el) => (
-				<Item key={el.path} data={el} />
-			))}
-		</nav>
-	)
+// Пункты навигации раздела «Сервис» (код = сегмент маршрута /service/:code)
+const LISTS = [
+  { code: '1', name: '1. Настройки сети' },
+  { code: '3', name: '2. Управление ПО' },
+  { code: '2', name: '3. Настройка PC' },
+  { code: '4', name: '4. Управление PC' },
+  { code: 'ping', name: 'Проверка связи' },
+  { code: 'journal', name: 'Архив действий' },
+];
+
+export default function Nav({ current }) {
+  return (
+    <nav className={style.nav}>
+      {LISTS.map((el) => (
+        <NavLink
+          key={el.code}
+          to={`/service/${el.code}`}
+          className={({ isActive }) =>
+            `${style.navItem} ${isActive ? style.navItemActive : ''}`
+          }
+        >
+          {el.name}
+        </NavLink>
+      ))}
+      <NavLink
+        to="/"
+        className={({ isActive }) =>
+          `${style.navItem} ${isActive ? style.navItemActive : ''}`
+        }
+      >
+        Выйти
+      </NavLink>
+    </nav>
+  );
 }
-
-const lists = [
-	{
-		path: '../service/1',
-		icon: '/img/service/wifi.svg',
-		name: '1. Настройки сети',
-	},
-	{
-		path: '../service/3',
-		icon: '/img/service/network-2.svg',
-		name: '2. Управление ПО',
-	},
-	{
-		path: '../service/2',
-		icon: '/img/service/project-configuration.svg',
-		name: '3. Настройка PC',
-	},
-	
-	{
-		path: '../service/4',
-		icon: '/img/service/laptop.svg',
-		name: 'Управление PC',
-	},
-	{
-		path: '../service/ping',
-		icon: '/img/service/network-2.svg',
-		name: 'Проверка связи',
-	},
-	{ path: '../service/journal', icon: '/img/service/journal.svg', name: 'Архив действий' },
-	{
-		path: '..',
-		icon: '/img/arrow-right.svg',
-		name: 'Выйти',
-	},
-]
