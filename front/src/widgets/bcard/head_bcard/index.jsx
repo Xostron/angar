@@ -9,7 +9,7 @@ function HeadBcard({ data }) {
       <div className={style.building}>
         <TypeBld type={type} start={start} />
         <div className={style.content}>
-          <span className={style.name}>{name} ультра профессионал макс 8</span>
+          <span className={style.name}>{name}</span>
           <span className={style.code}>{code}</span>
         </div>
       </div>
