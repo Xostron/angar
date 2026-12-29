@@ -49,22 +49,23 @@ function fnAccel(idB, idsS, obj, extra) {
 	return { name: 'Разгон. вент', value: 'Выкл' }
 }
 
-function fnSmoking(extra) {
-	const r = Object.keys(extra?.smoking ?? {})
-	if (r.includes('smoking1')) return { name: 'Окуривание', value: 'Вкл (Этап1)' }
+function fnSmoking(extra = {}) {
+	const r = Object.keys(extra)
+	if (r.includes('smoking1')) return { name: 'Окуривание', value: 'Вкл' }
 	if (r.includes('smoking2')) return { name: 'Окуривание', value: 'Ожидание' }
 	return { name: 'Окуривание', value: 'Выкл' }
 }
 
-function fnOzon(extra) {
+function fnOzon(extra = {}) {
 	// const ozon = obj.data.device.filter(
 	// 	(el) => idsS.includes(el.sectionId) && el.device.code == 'ozon',
 	// )
 	// if (!ozon.length) return null
 	// const r = ozon.some((el) => obj.value?.[el._id]?.state == 'run')
 	// if (r) return { name: 'Озонатор', value: 'Вкл (Этап1)' }
-	const rr = Object.keys(extra?.ozon ?? {})
-	if (rr.includes('ozon2')) return { name: 'Озонатор', value: 'Вкл (Этап1)' }
+	const rr = Object.keys(extra)
+	// console.log(11, extra)
+	if (rr.includes('ozon1')) return { name: 'Озонатор', value: 'Вкл' }
 	if (rr.includes('ozon2')) return { name: 'Озонатор', value: 'Ожидание' }
 	return { name: 'Озонатор', value: 'Выкл' }
 }
@@ -91,7 +92,7 @@ const defCO = {
 function fnCoNC(idsS, obj, extra) {
 	const r = Object.keys(extra?.co2 ?? {})
 	if (r.includes('work')) return { name: 'Контроль СО2', value: 'Вкл' }
-	if (r.includes('wait') || r.includes('check2') || r.includes('check'))
+	if (r.includes('wait') || r.includes('check2'))
 		return { name: 'Контроль СО2', value: 'Ожидание' }
 	return { name: 'Контроль СО2', value: 'Выкл' }
 }

@@ -15,6 +15,7 @@ export default function TerminalInfo() {
   const [code, setCode] = useState('');
   const [mode, setMode] = useState('');
   const [net, setNet] = useState([]);
+
   // Защита от повторного запроса (в т.ч. StrictMode в dev)
   const loaded = useRef(false);
 
@@ -45,12 +46,20 @@ export default function TerminalInfo() {
   return (
     <aside className={style.container}>
       <div className={style.row}>
-        <span className={style.label}>API 
-			<span className={` ${style.value} ${style.mono}`}> {code || '—'}</span>
-			{versions && <span className={style.ver}> {versions}</span>}
-			{mode && mode !== 'PROD' && <span className={`${style.value} ${style.mode}`}> {mode}</span>}
-		</span>
-		<span className={`${style.dot} ${ socketOn ? style.dotUp : style.dotDown }`} />
+        <span className={style.label}>
+          API
+          <span className={` ${style.value} ${style.mono}`}>
+            {' '}
+            {code || '—'}
+          </span>
+          {versions && <span className={style.ver}> {versions}</span>}
+          {mode && mode !== 'PROD' && (
+            <span className={`${style.value} ${style.mode}`}> {mode}</span>
+          )}
+        </span>
+        <span
+          className={`${style.dot} ${socketOn ? style.dotUp : style.dotDown}`}
+        />
       </div>
 
       {net.length > 0 && (
@@ -66,12 +75,11 @@ export default function TerminalInfo() {
             return (
               <div key={el.interface} className={style.iface}>
                 <span className={style.ifaceHead}>
-                  
                   {el.interface}
                   <span className={`${style.mono} ${style.mac}`}>
                     {el.mac || '--'}
                   </span>
-				  <span
+                  <span
                     className={`${style.dot} ${
                       up ? style.dotUp : style.dotDown
                     }`}
@@ -83,7 +91,6 @@ export default function TerminalInfo() {
                     {ipMode && <span className={style.ipMode}>{ipMode}</span>}
                   </span>
                 )}
-				
               </div>
             );
           })}
