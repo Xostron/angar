@@ -10,7 +10,9 @@ let uri = window.location.host;
 if (process.env.NODE_ENV === 'development') {
   console.log('Development');
   const test = '192.168.21.41:4000';
+//   const test = '10.20.77.22';
   uri = test;
+
   console.log('В режиме development, uri: ' + uri);
 }
 

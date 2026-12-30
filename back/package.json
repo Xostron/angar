@@ -55,6 +55,7 @@
 		"nodemon": "^3.1.0"
 	},
 	"allowScripts": {
-        "@serialport/bindings-cpp@12.0.1": true
+        "@serialport/bindings-cpp@12.0.1": true,
+		"node-pty@1.1.0": true
     }
 }

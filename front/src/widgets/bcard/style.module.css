@@ -47,7 +47,19 @@
   height: 100%;
   border: 0;
 }
-
+/*
+для просмотра через админку 
+Разрешение FHD 1980x1080
+Неполноэкранный режим браузера
+*/
+@media (max-height: 1000px) {
+  .remoteFrame {
+    zoom: 0.85;
+  }
+  .remoteDialog {
+    zoom: 1.15;
+  }
+}
 .remoteClose {
   position: absolute;
   z-index: 1001;
