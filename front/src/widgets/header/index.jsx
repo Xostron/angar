@@ -134,15 +134,15 @@ function useTitle(type, idB, idS) {
   switch (title) {
     case 'Мои склады':
       title = `${cmp?.name ?? ''}`;
-      subtitle = baseTitle;
+    //   subtitle = baseTitle;
       break;
     case 'Склад':
       title = `${bld?.name ?? ''}`;
-      subtitle = `Код склада: ${bld?.code}`;
+      subtitle = `Код склада: ${bld?.code ?? ''}`;
       break;
     case 'Секция':
       title = `${bld?.name ?? ''}`;
-      subtitle = `${sect?.name}`;
+      subtitle = `${sect?.name ?? ''}`;
       break;
     default:
       subtitle = title;
